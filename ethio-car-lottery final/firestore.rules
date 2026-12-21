@@ -1,0 +1,377 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'danielaklilu35@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isCompany() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/companies/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return isAdmin() || isCompany();
+    }
+
+    // Validation Blueprints
+    function isValidLottery(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'trim', 'category', 'image', 'marketValueEtb',
+          'ticketPriceEtb', 'totalTickets', 'ticketsSold', 'drawDateIso',
+          'drawDateDisplay', 'specs', 'location', 'operatorEmail', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'trim', 'category', 'carModelYear', 'startingTicketNumber', 'marketValueDisplay',
+          'image', 'marketValueEtb', 'ticketPriceEtb', 'totalTickets', 'ticketsSold', 'drawDateIso',
+          'drawDateDisplay', 'specs', 'location', 'operatorEmail',
+          'serviceFeeEtb', 'permitNumber', 'inspectionLocation', 'requireFullSoldBeforeDraw',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.trim is string && data.trim.size() >= 2 && data.trim.size() <= 120 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        (!('carModelYear' in data) || (data.carModelYear is string && data.carModelYear.size() >= 1 && data.carModelYear.size() <= 120)) &&
+        (!('startingTicketNumber' in data) || (data.startingTicketNumber is string && data.startingTicketNumber.size() >= 1 && data.startingTicketNumber.size() <= 20)) &&
+        (!('marketValueDisplay' in data) || (data.marketValueDisplay is string && data.marketValueDisplay.size() >= 1 && data.marketValueDisplay.size() <= 120)) &&
+        (!('serviceFeeEtb' in data) || (data.serviceFeeEtb is number && data.serviceFeeEtb >= 0)) &&
+        (!('permitNumber' in data) || (data.permitNumber is string && data.permitNumber.size() <= 120)) &&
+        (!('inspectionLocation' in data) || (data.inspectionLocation is string && data.inspectionLocation.size() <= 200)) &&
+        (!('requireFullSoldBeforeDraw' in data) || data.requireFullSoldBeforeDraw is bool) &&
+        data.image is string && data.image.size() >= 1 && data.image.size() <= 500 &&
+        data.marketValueEtb is number && data.marketValueEtb > 0 &&
+        data.ticketPriceEtb is number && data.ticketPriceEtb > 0 &&
+        data.totalTickets is number && data.totalTickets >= 1 &&
+        data.ticketsSold is number && data.ticketsSold >= 0 && data.ticketsSold <= data.totalTickets &&
+        data.drawDateIso is string && data.drawDateIso.size() >= 10 && data.drawDateIso.size() <= 64 &&
+        data.drawDateDisplay is string && data.drawDateDisplay.size() >= 4 && data.drawDateDisplay.size() <= 80 &&
+        data.specs is string && data.specs.size() >= 2 && data.specs.size() <= 600 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 160 &&
+        data.operatorEmail is string && data.operatorEmail.size() >= 5 && data.operatorEmail.size() <= 160 &&
+        data.status in ['active', 'paused', 'drawn'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTicketOrder(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'lotteryId', 'operatorEmail', 'participantName', 'carName', 'drawDateDisplay',
+          'ticketNumbers', 'ticketPriceEtb', 'serviceFeeEtb', 'totalPaidEtb',
+          'phoneNumber', 'telebirrRef', 'purchasedAt', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'lotteryId', 'operatorEmail', 'participantName', 'carName', 'drawDateDisplay',
+          'ticketNumbers', 'ticketPriceEtb', 'serviceFeeEtb', 'totalPaidEtb',
+          'phoneNumber', 'telebirrRef', 'paymentStatus', 'paymentChannel', 'agentCode', 'rejectionReason',
+          'receiptSha256', 'duplicateReceiptImage', 'purchasedAtMs', 'expiresAtIso', 'approvedAt',
+          'cancelledAt', 'cancelledFromStatus', 'cancellationReason', 'backendCancellationSynced',
+          'customerAccountDisabled',
+          'purchasedAt', 'status', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        isValidId(data.lotteryId) &&
+        data.operatorEmail is string && data.operatorEmail.size() >= 5 && data.operatorEmail.size() <= 160 &&
+        data.participantName is string && data.participantName.size() >= 2 && data.participantName.size() <= 120 &&
+        data.carName is string && data.carName.size() >= 2 && data.carName.size() <= 120 &&
+        data.drawDateDisplay is string && data.drawDateDisplay.size() >= 4 && data.drawDateDisplay.size() <= 80 &&
+        data.ticketNumbers is list &&
+        data.ticketNumbers.size() >= 1 && data.ticketNumbers.size() <= 10 &&
+        data.ticketNumbers[0] is string && data.ticketNumbers[0].size() <= 20 &&
+        data.ticketPriceEtb is number && data.ticketPriceEtb > 0 &&
+        data.serviceFeeEtb is number && data.serviceFeeEtb >= 0 &&
+        data.totalPaidEtb is number && data.totalPaidEtb == (data.ticketPriceEtb * data.ticketNumbers.size() + data.serviceFeeEtb) &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 8 && data.phoneNumber.size() <= 32 &&
+        data.telebirrRef is string && data.telebirrRef.size() >= 3 && data.telebirrRef.size() <= 64 &&
+        (!('paymentStatus' in data) || data.paymentStatus in ['PENDING', 'PAID', 'FAILED', 'CANCELLED']) &&
+        (!('paymentChannel' in data) || data.paymentChannel in ['Telebirr', 'CBE', 'Cash / In-Person']) &&
+        (!('agentCode' in data) || (data.agentCode is string && data.agentCode.size() <= 64)) &&
+        (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500)) &&
+        (!('receiptSha256' in data) || (data.receiptSha256 is string && data.receiptSha256.size() <= 128)) &&
+        (!('duplicateReceiptImage' in data) || data.duplicateReceiptImage is bool) &&
+        (!('purchasedAtMs' in data) || data.purchasedAtMs is number) &&
+        (!('expiresAtIso' in data) || (data.expiresAtIso is string && data.expiresAtIso.size() <= 64)) &&
+        (!('approvedAt' in data) || (data.approvedAt is string && data.approvedAt.size() <= 64)) &&
+        (!('cancelledAt' in data) || data.cancelledAt is timestamp) &&
+        (!('cancelledFromStatus' in data) || (data.cancelledFromStatus is string && data.cancelledFromStatus.size() <= 64)) &&
+        (!('cancellationReason' in data) || (data.cancellationReason is string && data.cancellationReason.size() <= 500)) &&
+        (!('backendCancellationSynced' in data) || data.backendCancellationSynced is bool) &&
+        (!('customerAccountDisabled' in data) || data.customerAccountDisabled is bool) &&
+        data.purchasedAt is string && data.purchasedAt.size() >= 2 && data.purchasedAt.size() <= 64 &&
+        data.status in ['PENDING', 'PAID', 'FAILED', 'Confirmed', 'Draw Scheduled', 'Winner', 'Closed', 'CANCELLED'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWinner(data) {
+      return data.keys().hasAll([
+          'id', 'maskedName', 'initials', 'city', 'carWon',
+          'ticketNumber', 'drawDate', 'prizeValueEtb', 'auditRef', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'maskedName', 'initials', 'city', 'carWon',
+          'ticketNumber', 'drawDate', 'prizeValueEtb', 'auditRef', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.maskedName is string && data.maskedName.size() >= 2 && data.maskedName.size() <= 40 &&
+        data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.carWon is string && data.carWon.size() >= 2 && data.carWon.size() <= 120 &&
+        data.ticketNumber is string && data.ticketNumber.size() >= 2 && data.ticketNumber.size() <= 20 &&
+        data.drawDate is string && data.drawDate.size() >= 2 && data.drawDate.size() <= 40 &&
+        data.prizeValueEtb is number && data.prizeValueEtb > 0 &&
+        data.auditRef is string && data.auditRef.size() >= 2 && data.auditRef.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'drawId', 'vehicle', 'drawDate', 'totalPool',
+          'winningTicket', 'verificationHash', 'observer', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'drawId', 'vehicle', 'drawDate', 'totalPool',
+          'winningTicket', 'verificationHash', 'observer', 'createdAt'
+        ]) &&
+        isValidId(data.drawId) &&
+        data.vehicle is string && data.vehicle.size() >= 2 && data.vehicle.size() <= 120 &&
+        data.drawDate is string && data.drawDate.size() >= 2 && data.drawDate.size() <= 40 &&
+        data.totalPool is number && data.totalPool >= 1 &&
+        data.winningTicket is string && data.winningTicket.size() >= 2 && data.winningTicket.size() <= 20 &&
+        data.verificationHash is string && data.verificationHash.size() >= 6 && data.verificationHash.size() <= 128 &&
+        data.observer is string && data.observer.size() >= 2 && data.observer.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['id', 'fullName', 'phone', 'email', 'message', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'fullName', 'phone', 'email', 'message', 'status', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 2000 &&
+        data.status in ['new', 'reviewed', 'resolved'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'label', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'label', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.label is string && data.label.size() >= 2 && data.label.size() <= 80 &&
+        data.grantedBy is string && data.grantedBy.size() >= 5 && data.grantedBy.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCompanyOperator(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.grantedBy is string && data.grantedBy.size() >= 5 && data.grantedBy.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidOperatorAuditLog(data) {
+      return data.keys().hasAll(['id', 'action', 'actorEmail', 'actorRole', 'summary', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'action', 'actorEmail', 'actorRole', 'lotteryId', 'orderId', 'drawId', 'summary', 'details', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.actorEmail is string && data.actorEmail.size() >= 2 && data.actorEmail.size() <= 160 &&
+        data.actorRole is string && data.actorRole.size() >= 2 && data.actorRole.size() <= 40 &&
+        (!('lotteryId' in data) || (data.lotteryId is string && data.lotteryId.size() <= 128)) &&
+        (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128)) &&
+        (!('drawId' in data) || (data.drawId is string && data.drawId.size() <= 128)) &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500 &&
+        (!('details' in data) || (data.details is string && data.details.size() <= 1000)) &&
+        data.createdAt is timestamp;
+    }
+
+    // Public Catalog: Lotteries (Read public, Write admin or assigned company operator)
+    match /lotteries/{lotteryId} {
+      allow get: if isValidId(lotteryId);
+      allow list: if true;
+      allow create: if isValidId(lotteryId) && isValidLottery(incoming()) &&
+        incoming().id == lotteryId && incoming().createdAt == request.time && incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isCompany() &&
+            incoming().operatorEmail == request.auth.token.email &&
+            incoming().serviceFeeEtb == 50
+          )
+        );
+      allow update: if isValidId(lotteryId) && isValidLottery(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isCompany() &&
+            existing().operatorEmail == request.auth.token.email &&
+            incoming().operatorEmail == existing().operatorEmail &&
+            !incoming().diff(existing()).affectedKeys().hasAny(['serviceFeeEtb'])
+          )
+        ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'trim', 'category', 'carModelYear', 'startingTicketNumber', 'marketValueDisplay',
+          'image', 'marketValueEtb', 'ticketPriceEtb', 'totalTickets', 'ticketsSold', 'drawDateIso',
+          'drawDateDisplay', 'specs', 'location', 'operatorEmail',
+          'serviceFeeEtb', 'permitNumber', 'inspectionLocation', 'requireFullSoldBeforeDraw',
+          'status', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(lotteryId);
+    }
+
+    // Private User Orders (PII Protected + Per-Ticket Fee Validated)
+    match /ticketOrders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        isAdmin() ||
+        (isCompany() && existing().operatorEmail == request.auth.token.email) ||
+        (isSignedIn() && existing().userId == request.auth.uid)
+      );
+      allow list: if isPrimaryAdmin() ||
+        (isVerifiedUser() && resource.data.operatorEmail == request.auth.token.email) ||
+        (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isVerifiedUser() && isValidId(orderId) && isValidTicketOrder(incoming()) &&
+        incoming().id == orderId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status in ['PENDING', 'Confirmed'] &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/lotteries/$(incoming().lotteryId));
+      allow update: if isValidId(orderId) && isValidTicketOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'paymentStatus', 'rejectionReason', 'approvedAt', 'cancelledAt',
+              'cancelledFromStatus', 'cancellationReason', 'backendCancellationSynced',
+              'customerAccountDisabled'
+            ])
+          ) ||
+          (
+            isCompany() &&
+            existing().operatorEmail == request.auth.token.email &&
+            incoming().status != 'CANCELLED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'approvedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Public Winners (Privacy-masked, Staff create, Admin update/delete)
+    match /winners/{winnerId} {
+      allow get: if isValidId(winnerId);
+      allow list: if true;
+      allow create: if isStaff() && isValidId(winnerId) && isValidWinner(incoming()) &&
+        incoming().id == winnerId && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(winnerId) && isValidWinner(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'maskedName', 'initials', 'city', 'carWon', 'ticketNumber', 'drawDate', 'prizeValueEtb', 'auditRef'
+        ]);
+      allow delete: if isAdmin() && isValidId(winnerId);
+    }
+
+    // Public Audit Trail (Staff create, immutable thereafter except admin delete)
+    match /auditLogs/{drawId} {
+      allow get: if isValidId(drawId);
+      allow list: if true;
+      allow create: if isStaff() && isValidId(drawId) && isValidAuditLog(incoming()) &&
+        incoming().drawId == drawId && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(drawId);
+    }
+
+    // Immutable Operator Activity Audit Log (Staff read/create, never updated or deleted)
+    match /operatorAuditLogs/{logId} {
+      allow get: if isStaff() && isValidId(logId);
+      allow list: if isStaff();
+      allow create: if isStaff() && isValidId(logId) && isValidOperatorAuditLog(incoming()) &&
+        incoming().id == logId && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Contact Inquiries (Public create, Admin only read/update/delete)
+    match /contactMessages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isPrimaryAdmin();
+      allow create: if isValidId(messageId) && isValidContactMessage(incoming()) &&
+        incoming().id == messageId &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(messageId) && isValidContactMessage(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // Delegated Admins (Managed strictly by Admins)
+    match /admins/{adminUid} {
+      allow get: if (isAdmin() || (isSignedIn() && request.auth.uid == adminUid)) && isValidId(adminUid);
+      allow list: if isPrimaryAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isPrimaryAdmin() && isValidId(adminUid);
+    }
+
+    // Authorized Company Operators (Managed strictly by Admins; operator can read own role doc)
+    match /companies/{companyUid} {
+      allow get: if (isAdmin() || (isSignedIn() && request.auth.uid == companyUid)) && isValidId(companyUid);
+      allow list: if isPrimaryAdmin();
+      allow create: if isAdmin() && isValidId(companyUid) && isValidCompanyOperator(incoming()) &&
+        incoming().uid == companyUid && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(companyUid);
+    }
+
+    // Connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

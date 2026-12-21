@@ -1,0 +1,1162 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/live_draw_stage.html" import live_draw_stage %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 dark:bg-[#090B0E] text-slate-900 dark:text-zinc-100 flex flex-col lg:flex-row">
+  <aside class="w-full lg:w-64 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] shrink-0 flex flex-col justify-between">
+    <div>
+      <div class="h-[2px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600"></div>
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-zinc-800">
+        <img src="/car%20logo.png" alt="{{ t.landing.brandName }}" class="h-12 w-auto max-w-[196px] object-contain block" />
+        <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">{{ t.portal.companyTitle }}</span>
+      </div>
+
+      <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
+        {% set nav_items = [
+          ('overview', t.portal.overview, 'layout-dashboard'),
+          ('lotteries', t.portal.lotteries, 'car'),
+          ('members', 'Members & Ticket History', 'users'),
+          ('draw', t.portal.draw, 'dices'),
+          ('orders', t.portal.orders, 'ticket'),
+          ('financials', t.portal.financialSummaryTitle, 'file-spreadsheet'),
+          ('prizes', t.portal.prizes, 'trophy'),
+          ('results', t.portal.results, 'history'),
+        ] %}
+        {% for nid, nlabel, nicon in nav_items %}
+        <button
+          type="button"
+          data-portal-tab="{{ nid }}"
+          class="portal-tab-btn flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer {{ 'bg-emerald-600 text-white' if loop.first else 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 hover:text-slate-900 dark:hover:text-white' }}"
+        >
+          {{ icon(nicon, 'h-4 w-4 shrink-0') }}
+          <span>{{ nlabel }}</span>
+        </button>
+        {% endfor %}
+      </nav>
+    </div>
+
+    <div class="hidden lg:block p-4 border-t border-slate-200 dark:border-zinc-800 space-y-2">
+      <p class="text-xs text-slate-500 dark:text-zinc-400 truncate">{{ staff.email }}</p>
+      <form method="post" action="/portal/logout?lang={{ lang }}">
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-zinc-700 px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:text-red-500 cursor-pointer">
+          {{ icon('log-out', 'h-3.5 w-3.5') }}
+          <span>{{ t.portal.signOut }}</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="min-h-16 border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] px-4 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-4">
+      <div class="text-sm font-semibold text-slate-900 dark:text-white">{{ t.portal.companyTitle }}</div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        {# Role Switcher ONLY visible when Admin is previewing inside /admin?view=company #}
+        {% if is_admin_preview %}
+        <div class="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] p-1" aria-label="{{ t.portal.roleSwitcher }}">
+          <a href="/admin?view=admin&lang={{ lang }}" class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white">{{ t.portal.roleAdmin }}</a>
+          <a href="/admin?view=company&lang={{ lang }}" class="rounded-md px-2.5 py-1 text-xs font-semibold bg-amber-600 text-white">{{ t.portal.roleCompany }}</a>
+          <a href="/admin?view=customer&lang={{ lang }}" class="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white">{{ t.portal.roleCustomer }}</a>
+        </div>
+        {% endif %}
+
+        {% set unread_notifs = unread_notifications_count or 0 %}
+        <div id="portal-notif-wrap" class="relative">
+          <button
+            type="button"
+            id="portal-notif-btn"
+            aria-expanded="false"
+            aria-haspopup="true"
+            class="relative inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#11151B] hover:border-emerald-500 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
+          >
+            {{ icon('bell', 'h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0') }}
+            <span class="hidden sm:inline">{{ t.portal.notificationsTitle }}</span>
+            <span
+              id="portal-notif-badge"
+              class="{{ '' if unread_notifs > 0 else 'hidden ' }}inline-flex items-center justify-center rounded-full bg-amber-500 text-black font-mono-tabular text-[10px] font-bold min-w-[18px] h-[18px] px-1"
+            >{{ unread_notifs }}</span>
+          </button>
+
+          <div
+            id="portal-notif-dropdown"
+            class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#11151B] shadow-2xl z-50 overflow-hidden"
+          >
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-zinc-800 px-4 py-3 bg-slate-50 dark:bg-[#0D1015]">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">{{ t.portal.notificationsTitle }}</span>
+              <button
+                type="button"
+                id="portal-notif-mark-all"
+                class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              >
+                {{ t.portal.markAllReadBtn }}
+              </button>
+            </div>
+            <div id="portal-notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800"></div>
+          </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Language"
+          class="inline-flex items-center gap-0.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#11151B] p-0.5 shrink-0"
+        >
+          {{ icon('globe', 'h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ml-1.5 mr-0.5 hidden sm:block') }}
+          {% for opt in lang_options %}
+            {% set is_lang_active = opt.code == lang %}
+            <button
+              type="button"
+              data-toggle-lang="{{ opt.code }}"
+              aria-label="{{ opt.label }}"
+              aria-pressed="{{ 'true' if is_lang_active else 'false' }}"
+              class="rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap {{ 'bg-emerald-600 text-white' if is_lang_active else 'text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white' }}"
+            >
+              {{ opt.short }}
+            </button>
+          {% endfor %}
+        </div>
+
+        <button
+          type="button"
+          id="open-offline-booking-btn"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/20 px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 cursor-pointer whitespace-nowrap"
+        >
+          {{ icon('ticket', 'h-4 w-4') }}
+          <span>{{ t.portal.bookOfflineCashBtn }}</span>
+        </button>
+
+        <button
+          type="button"
+          id="open-create-lottery-btn"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white cursor-pointer whitespace-nowrap"
+        >
+          {{ icon('plus', 'h-4 w-4') }}
+          <span>{{ t.portal.newLottery }}</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-8 space-y-6 max-w-6xl w-full">
+      <div id="portal-status-banner" class="hidden flex items-center justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">
+        <div class="flex items-center gap-2">
+          {{ icon('check-circle-2', 'h-4 w-4 shrink-0') }}
+          <span id="portal-status-text"></span>
+        </div>
+        <button type="button" id="dismiss-portal-banner-btn" aria-label="Dismiss notification" class="cursor-pointer">
+          {{ icon('x', 'h-4 w-4') }}
+        </button>
+      </div>
+
+      {% set active_assigned = lotteries | selectattr('status', 'equalto', 'active') | list %}
+      {% set sold_sum = lotteries | sum(attribute='ticketsSold') %}
+
+      {# Overview Section #}
+      <div data-portal-section="overview" class="portal-section grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-5">
+          <p class="text-xs text-slate-500 dark:text-zinc-400">{{ t.portal.lotteries }}</p>
+          <p class="mt-2 font-mono-tabular text-2xl font-bold">{{ active_assigned|length }} / {{ lotteries|length }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-5">
+          <p class="text-xs text-slate-500 dark:text-zinc-400">{{ t.lotteries.sold }}</p>
+          <p class="mt-2 font-mono-tabular text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ "{:,}".format(sold_sum) }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-5">
+          <p class="text-xs text-slate-500 dark:text-zinc-400">{{ t.portal.orders }}</p>
+          <p class="mt-2 font-mono-tabular text-2xl font-bold">{{ orders|length }}</p>
+        </div>
+      </div>
+
+      {# Car Lotteries Table Section #}
+      <div data-portal-section="lotteries" class="portal-section hidden rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400">
+            <tr>
+              <th class="py-3 px-5 font-medium">{{ t.rules.colVehicle }}</th>
+              <th class="py-3 px-4 font-medium">{{ t.lotteries.ticketPrice }}</th>
+              <th class="py-3 px-4 font-medium">{{ t.lotteries.sold }}</th>
+              <th class="py-3 px-4 font-medium">{{ t.rules.colDate }}</th>
+              <th class="py-3 px-5 font-medium text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+            {% for car in lotteries %}
+            {% set st = car.status or 'active' %}
+            <tr data-lottery-row="{{ car.id }}">
+              <td class="py-3.5 px-5">
+                <p class="font-medium">{{ car.name }}</p>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">{{ car.trim }}</p>
+              </td>
+              <td class="py-3.5 px-4 font-mono-tabular text-xs font-semibold">{{ format_currency(car.ticketPriceEtb) }}</td>
+              <td class="py-3.5 px-4 font-mono-tabular text-xs">{{ "{:,}".format(car.ticketsSold) }} / {{ "{:,}".format(car.totalTickets) }}</td>
+              <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-zinc-400">{{ car.drawDateDisplay }}</td>
+              <td class="py-3.5 px-5 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-edit-lottery="{{ car.id }}"
+                    data-name="{{ car.name }}"
+                    data-draw-input="{{ car.localDrawInput }}"
+                    data-operator-email="{{ car.operatorEmail }}"
+                    data-ticket-price="{{ car.ticketPriceEtb }}"
+                    data-total-tickets="{{ car.totalTickets }}"
+                    data-tickets-sold="{{ car.ticketsSold }}"
+                    data-status="{{ st }}"
+                    data-service-fee="{{ car.serviceFeeEtb if car.serviceFeeEtb is defined else service_fee_per_ticket }}"
+                    data-permit-number="{{ car.permitNumber or '' }}"
+                    data-inspection-location="{{ car.inspectionLocation or '' }}"
+                    data-require-full-sold="{{ '1' if car.requireFullSoldBeforeDraw else '0' }}"
+                    title="{{ t.portal.editLottery }}"
+                    aria-label="{{ t.portal.editLottery }}"
+                    class="rounded-md border border-slate-200 dark:border-zinc-700 p-1.5 text-slate-600 dark:text-zinc-300 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  >
+                    {{ icon('pencil', 'h-4 w-4') }}
+                  </button>
+                  <button
+                    type="button"
+                    data-clone-lottery="{{ car.id }}"
+                    data-name="{{ car.name }}"
+                    data-trim="{{ car.trim }}"
+                    data-category="{{ car.category }}"
+                    data-model-year="{{ car.carModelYear or '' }}"
+                    data-starting-ticket="{{ car.startingTicketNumber or '0001' }}"
+                    data-market-value="{{ car.marketValueDisplay or car.marketValueEtb }}"
+                    data-ticket-price="{{ car.ticketPriceEtb }}"
+                    data-total-tickets="{{ car.totalTickets }}"
+                    data-service-fee="{{ car.serviceFeeEtb if car.serviceFeeEtb is defined else service_fee_per_ticket }}"
+                    data-permit-number="{{ car.permitNumber or '' }}"
+                    data-inspection-location="{{ car.inspectionLocation or car.location or '' }}"
+                    data-location="{{ car.location or '' }}"
+                    data-operator-email="{{ car.operatorEmail or '' }}"
+                    data-specs="{{ car.specs or '' }}"
+                    data-draw-input="{{ car.localDrawInput }}"
+                    data-require-full-sold="{{ '1' if car.requireFullSoldBeforeDraw else '0' }}"
+                    title="{{ t.portal.cloneForNextRound }}"
+                    aria-label="{{ t.portal.cloneForNextRound }}"
+                    class="rounded-md border border-slate-200 dark:border-zinc-700 p-1.5 text-slate-600 dark:text-zinc-300 hover:border-amber-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer"
+                  >
+                    {{ icon('copy-plus', 'h-4 w-4') }}
+                  </button>
+                  {% if st != 'drawn' %}
+                  <button
+                    type="button"
+                    data-toggle-lottery="{{ car.id }}"
+                    title="{{ 'Resume' if st == 'paused' else 'Pause' }}"
+                    aria-label="{{ 'Resume' if st == 'paused' else 'Pause' }}"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium cursor-pointer"
+                  >
+                    {% if st == 'paused' %}
+                      {{ icon('play-circle', 'h-3.5 w-3.5 text-emerald-500') }}
+                    {% else %}
+                      {{ icon('pause-circle', 'h-3.5 w-3.5 text-amber-500') }}
+                    {% endif %}
+                    <span class="capitalize">{{ st }}</span>
+                  </button>
+                  {% else %}
+                  <span class="text-xs capitalize text-slate-500">{{ st }}</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {# Member Ticket History Section #}
+      <div data-portal-section="members" class="portal-section hidden space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Members &amp; Ticket History</h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">View confirmed ticket holders for your assigned current and previous rounds.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div class="relative w-full sm:w-80">
+              {{ icon('search', 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400') }}
+              <input type="search" data-member-round-search placeholder="Search members by name, ticket number, or phone..." aria-label="Search members and rounds" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#11151B] pl-9 pr-3 py-2.5 text-sm text-slate-900 dark:text-white" />
+            </div>
+            <button type="button" id="toggle-test-member-preview" aria-pressed="false" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer whitespace-nowrap">Show test members</button>
+          </div>
+        </div>
+        {% if members_by_lottery %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {% for round in members_by_lottery %}
+          <button type="button" data-member-round-card data-member-card-search="{{ round.searchText|lower }}" data-open-member-directory="{{ round.lotteryId }}" class="group overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] text-left transition hover:border-emerald-500 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <div class="relative h-44 overflow-hidden bg-slate-100 dark:bg-zinc-900">
+              {% if round.image %}
+              <img src="{{ round.image }}" alt="{{ round.vehicleName }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+              {% else %}
+              <div class="flex h-full items-center justify-center text-slate-400 dark:text-zinc-500">{{ icon('car', 'h-12 w-12') }}</div>
+              {% endif %}
+              <span class="absolute left-3 top-3 rounded-full border border-emerald-500/40 bg-white/95 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-[#090B0E]/90 dark:text-emerald-300">{{ round.status }}</span>
+            </div>
+            <div class="space-y-2 p-4">
+              <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">{{ round.vehicleName }}</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">{{ "{:,}".format(round.ticketCount) }} participating tickets · {{ round.memberCount }} members</p>
+              <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Tap photo to view all members</p>
+            </div>
+          </button>
+          {% endfor %}
+          <button type="button" id="test-member-preview-card" data-member-demo-card data-member-round-card data-member-card-search="test demo demo-only test member one test member two test member three test.tkt-001 test.tkt-007 test.tkt-042 demo-ref-001 demo-ref-007 demo-ref-042 001 007 042 test phone" data-open-member-directory="__demo__" class="hidden overflow-hidden rounded-xl border border-dashed border-amber-500/60 bg-amber-500/5 text-left transition hover:border-amber-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+            <div class="flex h-44 items-center justify-center bg-amber-500/10 text-amber-600 dark:text-amber-300">{{ icon('users', 'h-12 w-12') }}</div>
+            <div class="space-y-2 p-4">
+              <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">Demo Member Directory</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">3 sample members · 3 sample tickets</p>
+              <p class="text-xs font-bold text-amber-700 dark:text-amber-300">TEST ONLY · Not saved or counted in draws</p>
+            </div>
+          </button>
+        </div>
+        <p data-member-round-search-empty class="hidden rounded-xl border border-slate-200 dark:border-zinc-800 p-6 text-center text-sm text-slate-500 dark:text-zinc-400">No car rounds or members match your search.</p>
+        {% else %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <button type="button" id="test-member-preview-card" data-member-demo-card data-member-round-card data-member-card-search="test demo demo-only test member one test member two test member three test.tkt-001 test.tkt-007 test.tkt-042 demo-ref-001 demo-ref-007 demo-ref-042 001 007 042 test phone" data-open-member-directory="__demo__" class="hidden overflow-hidden rounded-xl border border-dashed border-amber-500/60 bg-amber-500/5 text-left transition hover:border-amber-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+            <div class="flex h-44 items-center justify-center bg-amber-500/10 text-amber-600 dark:text-amber-300">{{ icon('users', 'h-12 w-12') }}</div>
+            <div class="space-y-2 p-4">
+              <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">Demo Member Directory</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">3 sample members · 3 sample tickets</p>
+              <p class="text-xs font-bold text-amber-700 dark:text-amber-300">TEST ONLY · Not saved or counted in draws</p>
+            </div>
+          </button>
+          <p class="rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 p-6 text-center text-sm text-slate-500 dark:text-zinc-400">No assigned car rounds are available yet.</p>
+        </div>
+        {% endif %}
+
+        <div data-member-directory-modal="__demo__" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Demo member directory">
+          <div class="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white">Demo Member Directory</h3>
+                <p class="text-xs font-semibold text-amber-700 dark:text-amber-300">TEST ONLY · Not saved or counted in draws</p>
+              </div>
+              <button type="button" data-close-member-directory aria-label="Close demo member directory" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">{{ icon('x', 'h-5 w-5') }}</button>
+            </div>
+            <div class="border-b border-slate-200 dark:border-zinc-800 p-4">
+              <input type="search" data-member-search placeholder="Search demo name, ticket number, or phone..." aria-label="Search demo members" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white" />
+            </div>
+            <div class="overflow-y-auto p-4">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-member-directory-list>
+                {% for demo in [
+                  {'name': 'Test Member One', 'phone': 'TEST: +251 9XX XXX 001', 'number': '0001', 'status': 'Confirmed', 'ticket_id': 'TEST-TKT-001', 'reference': 'DEMO-REF-001'},
+                  {'name': 'Test Member Two', 'phone': 'TEST: +251 9XX XXX 007', 'number': '007', 'status': 'Winner', 'ticket_id': 'TEST-TKT-007', 'reference': 'DEMO-REF-007'},
+                  {'name': 'Test Member Three', 'phone': 'TEST: +251 9XX XXX 042', 'number': '042', 'status': 'Previous Round', 'ticket_id': 'TEST-TKT-042', 'reference': 'DEMO-REF-042'}
+                ] %}
+                <article data-member-directory-row data-member-search="{{ (demo.name + ' ' + demo.phone + ' ' + demo.number + ' ' + demo.ticket_id + ' ' + demo.reference)|lower }}" class="rounded-xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/10 p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <h4 class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ demo.name }}</h4>
+                      <p class="mt-1 font-mono-tabular text-xs text-slate-600 dark:text-zinc-300">{{ demo.phone }}</p>
+                    </div>
+                    <span class="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold text-amber-700 dark:text-amber-300">TEST DATA</span>
+                  </div>
+                  <div class="mt-3 flex flex-wrap gap-1.5">
+                    <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#11151B] px-2 py-1 font-mono-tabular text-[11px] font-semibold text-slate-700 dark:text-zinc-200">
+                      <span>{{ demo.number }}</span><span class="font-sans text-[9px] text-emerald-700 dark:text-emerald-300">{{ demo.status }}</span>
+                    </span>
+                  </div>
+                  <p class="mt-3 break-all border-t border-slate-200 dark:border-zinc-800 pt-2 font-mono-tabular text-[10px] text-slate-500 dark:text-zinc-400">Ticket ID: {{ demo.ticket_id }} · Payment reference: {{ demo.reference }}</p>
+                </article>
+                {% endfor %}
+              </div>
+              <p data-member-search-empty class="hidden py-8 text-center text-sm text-slate-500 dark:text-zinc-400">No test members match your search.</p>
+            </div>
+          </div>
+        </div>
+
+        {% for round in members_by_lottery %}
+        <div data-member-directory-modal="{{ round.lotteryId }}" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Members for {{ round.vehicleName }}">
+          <div class="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white">{{ round.vehicleName }}</h3>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">{{ round.status }} · {{ round.ticketCount }} participating tickets</p>
+              </div>
+              <button type="button" data-close-member-directory aria-label="Close member directory" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">{{ icon('x', 'h-5 w-5') }}</button>
+            </div>
+            <div class="border-b border-slate-200 dark:border-zinc-800 p-4">
+              <input type="search" data-member-search placeholder="Search by member name, ticket number, country, or location..." aria-label="Search members" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white" />
+            </div>
+            <div class="overflow-y-auto p-4">
+              {% if round.members %}
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-member-directory-list>
+                {% for member in round.members %}
+                <article data-member-directory-row data-member-search="{{ (member.fullName + ' ' + member.phoneNumber + ' ' + (member.country or '') + ' ' + (member.location or '') + ' ' + (member.tickets|map(attribute='number')|join(' ')) + ' ' + (member.references|join(' ')))|lower }}" class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <h4 class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ member.fullName }}</h4>
+                      <p class="mt-1 font-mono-tabular text-xs text-slate-600 dark:text-zinc-300">{{ member.phoneNumber or 'Phone not recorded' }}{% if member.country %} · {{ member.country }}{% endif %}{% if member.location %} · {{ member.location }}{% endif %}</p>
+                    </div>
+                    <span class="shrink-0 rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{{ member.tickets|length }} tickets</span>
+                  </div>
+                  <div class="mt-3 flex flex-wrap gap-1.5">
+                    {% for ticket in member.tickets %}
+                    <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#11151B] px-2 py-1 font-mono-tabular text-[11px] font-semibold text-slate-700 dark:text-zinc-200">
+                      <span>{{ ticket.number }}</span>
+                      <span class="font-sans text-[9px] text-emerald-700 dark:text-emerald-300">{{ ticket.status }}</span>
+                    </span>
+                    {% endfor %}
+                  </div>
+                  {% if member.references %}
+                  <p class="mt-3 break-all border-t border-slate-200 dark:border-zinc-800 pt-2 font-mono-tabular text-[10px] text-slate-500 dark:text-zinc-400">Payment reference: {{ member.references|join(', ') }}</p>
+                  {% endif %}
+                  {% if member.tickets|selectattr('ticketId')|list %}
+                  <p class="mt-1 break-all font-mono-tabular text-[10px] text-slate-500 dark:text-zinc-400">Ticket IDs: {{ member.tickets|selectattr('ticketId')|map(attribute='ticketId')|join(', ') }}</p>
+                  {% endif %}
+                </article>
+                {% endfor %}
+              </div>
+              <p data-member-search-empty class="hidden py-8 text-center text-sm text-slate-500 dark:text-zinc-400">No members match your search.</p>
+              {% else %}
+              <p class="py-8 text-center text-sm text-slate-500 dark:text-zinc-400">No confirmed ticket holders for this round yet.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {# Execute Draw Section #}
+      <div data-portal-section="draw" class="portal-section hidden space-y-6">
+        <div class="max-w-2xl rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-6 space-y-5">
+          <h2 class="font-display text-xl font-bold">{{ t.portal.draw }}</h2>
+          <div id="portal-draw-error" class="hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300"></div>
+          <form id="execute-draw-form" class="space-y-4">
+            <div>
+              <label for="draw-lottery-id" class="block text-xs font-medium mb-1.5">{{ t.rules.colVehicle }}</label>
+              <select id="draw-lottery-id" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3.5 py-2.5 text-sm">
+                {% for car in active_assigned %}
+                <option value="{{ car.id }}">{{ car.name }} ({{ "{:,}".format(car.ticketsSold) }} / {{ "{:,}".format(car.totalTickets) }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-slate-800 dark:text-zinc-200">{{ t.portal.requireFullSoldLabel }}</p>
+                <p class="text-[11px] text-slate-500 dark:text-zinc-400">{{ t.portal.requireFullSoldHint }}</p>
+              </div>
+              <button type="button" id="draw-lock-toggle-btn" class="rounded-md border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11151B] px-3 py-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap">
+                —
+              </button>
+            </div>
+            <div>
+              <label for="draw-winner-city" class="block text-xs font-medium mb-1.5">Winner Neighborhood / City</label>
+              <input id="draw-winner-city" type="text" value="Addis Ababa" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="draw-observer" class="block text-xs font-medium mb-1.5">{{ t.rules.colObserver }}</label>
+              <input id="draw-observer" type="text" value="Addis Notary & Audit LLP" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3.5 py-2.5 text-sm" />
+            </div>
+            <button type="button" id="draw-lock-pool-btn" {{ 'disabled' if active_assigned|length == 0 else '' }} class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-5 py-3 text-sm font-semibold text-white cursor-pointer">
+              {{ icon('dices', 'h-4 w-4') }}
+              <span>Step 1: Lock Ticket Pool &amp; Show Participant Board</span>
+            </button>
+          </form>
+          <div id="locked-participant-board" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 id="locked-ticket-count" class="font-display text-lg font-bold text-emerald-300"></h3>
+              <button type="button" id="export-locked-participants" class="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold hover:border-emerald-400">Export Locked List (CSV)</button>
+            </div>
+            <p id="locked-ticket-time" class="text-xs text-zinc-400"></p>
+            <div class="max-h-72 overflow-auto rounded-lg border border-zinc-800">
+              <table class="w-full text-left text-xs">
+                <thead class="sticky top-0 bg-[#11151B] text-zinc-400"><tr><th class="p-2">Ticket ID</th><th class="p-2">Participant</th><th class="p-2">Phone</th><th class="p-2">Number</th></tr></thead>
+                <tbody id="locked-participant-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {{ live_draw_stage(t, "portal", None) }}
+      </div>
+
+      {# Orders Section #}
+      <div data-portal-section="orders" class="portal-section hidden space-y-4">
+        {% set cnt_pending = orders | selectattr('status', 'equalto', 'PENDING') | list | length %}
+        {% set cnt_confirmed = orders | selectattr('status', 'in', ['PAID', 'CONFIRMED_PAID']) | list | length %}
+        {% set cnt_declined = orders | selectattr('status', 'equalto', 'FAILED') | list | length %}
+        <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-1.5 w-fit">
+          <button type="button" data-portal-order-tab="all" class="portal-order-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer bg-emerald-600 text-white">
+            {{ t.portal.ordersTabAll }} ({{ orders|length }})
+          </button>
+          <button type="button" data-portal-order-tab="pending" class="portal-order-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">
+            {{ t.portal.ordersTabPending }} ({{ cnt_pending }})
+          </button>
+          <button type="button" data-portal-order-tab="confirmed" class="portal-order-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">
+            {{ t.portal.ordersTabConfirmed }} ({{ cnt_confirmed }})
+          </button>
+          <button type="button" data-portal-order-tab="declined" class="portal-order-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">
+            {{ t.portal.ordersTabDeclined }} ({{ cnt_declined }})
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-sm">
+            {{ icon('search', 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400') }}
+            <input id="portal-order-search" type="text" placeholder="Search orders, ref, agent..." class="w-full rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] pl-9 pr-3 py-2 text-sm" />
+          </div>
+          <button type="button" data-open-offline-booking class="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer whitespace-nowrap">
+            {{ icon('plus', 'h-3.5 w-3.5') }}
+            <span>{{ t.portal.bookOfflineCashBtn }}</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400">
+              <tr>
+                <th class="py-3 px-5 font-medium">{{ t.checkout.orderRef }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.rules.colVehicle }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.dashboard.colTickets }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.portal.txChannelCol }} / {{ t.portal.txRefCol }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.portal.receiptCol }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.portal.totalExpectedCol }}</th>
+                <th class="py-3 px-5 font-medium text-right">{{ t.portal.actionsCol }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+              {% for ord in orders %}
+              {% set tx_val = ord.transactionRef or ord.telebirrRef %}
+              {% set ch_val = ord.paymentChannel or 'Telebirr' %}
+              <tr class="portal-order-row" data-order-status="{{ ord.status }}" data-order-search="{{ (ord.id + ' ' + ord.carName + ' ' + tx_val + ' ' + ch_val + ' ' + (ord.agentCode or '') + ' ' + (ord.phoneNumber or '') + ' ' + (ord.participantName or '') + ' ' + (ord.senderAccountNumber or ''))|lower }}">
+                <td class="py-3 px-5">
+                  <p class="font-mono-tabular text-xs font-semibold">{{ ord.id }}</p>
+                  {% if ord.participantName %}
+                  <p class="text-xs font-medium text-slate-700 dark:text-zinc-200">{{ ord.participantName }}</p>
+                  {% endif %}
+                  <p class="font-mono-tabular text-[11px] text-slate-500 dark:text-zinc-400">{{ ord.phoneNumber }}</p>
+                  {% if ord.agentCode %}
+                  <span class="mt-0.5 inline-flex items-center rounded bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{{ t.portal.agentCodeCol }}: {{ ord.agentCode }}</span>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4 text-xs">{{ ord.carName }}</td>
+                <td class="py-3 px-4 font-mono-tabular text-xs">
+                  {% if ord.ticketIndexNumbers and ord.ticketIndexNumbers != ord.ticketNumbers %}
+                  <span class="block font-semibold text-emerald-700 dark:text-emerald-400">{% for idx in ord.ticketIndexNumbers %}{{ format_ticket_number3(idx|int) }}{{ ', ' if not loop.last else '' }}{% endfor %}</span>
+                  {% endif %}
+                  <span>{% for tk in ord.ticketNumbers %}{{ display_combination(tk) }}{{ ', ' if not loop.last else '' }}{% endfor %}</span>
+                  {% if ord.status == 'PENDING' and ord.expiresAtIso %}
+                  <span class="block font-mono-tabular text-[10px] text-amber-600 dark:text-amber-400 mt-0.5" data-hold-countdown="{{ ord.expiresAtIso }}">{{ t.portal.expiryCol }}: ...</span>
+                  {% elif ord.status == 'FAILED' and ord.rejectionReason %}
+                  <span class="block text-[10px] text-red-600 dark:text-red-400 mt-0.5">{{ ord.rejectionReason }}</span>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4 text-xs space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-1.5 py-0.5 text-[10px] font-semibold">{{ ch_val }}</span>
+                    <span class="font-mono-tabular font-semibold text-slate-800 dark:text-zinc-200">{{ tx_val }}</span>
+                  </div>
+                  {% if ord.senderAccountNumber %}
+                  <p class="font-mono-tabular text-[11px] text-slate-500 dark:text-zinc-400">{{ t.portal.senderCol }}: {{ ord.senderAccountNumber }}</p>
+                  {% endif %}
+                  {% if ch_val == 'Telebirr' or ch_val == 'CBE' %}
+                  <a
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tx-verify-link
+                    data-tx-channel="{{ ch_val }}"
+                    data-tx-ref="{{ tx_val }}"
+                    class="hidden inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                  >
+                    {{ icon('external-link', 'h-3 w-3') }}
+                    <span>{{ t.portal.verifyCbeBtn if ch_val == 'CBE' else t.portal.verifyTelebirrBtn }}</span>
+                  </a>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4 text-xs space-y-1">
+                  {% if ord.receiptUrl %}
+                  <button
+                    type="button"
+                    data-preview-receipt="{{ ord.id }}"
+                    data-receipt-url="{{ ord.receiptUrl }}"
+                    data-receipt-filename="{{ ord.receiptFilename or ord.id }}"
+                    data-sender-account="{{ ord.senderAccountNumber or '' }}"
+                    data-tx-channel="{{ ch_val }}"
+                    data-tx-ref="{{ tx_val }}"
+                    data-duplicate-image="{{ '1' if ord.duplicateReceiptImage else '0' }}"
+                    data-order-summary="{{ (ord.participantName or ord.phoneNumber) + ' · ' + format_currency(ord.totalPaidEtb) }}"
+                    data-order-status="{{ ord.status }}"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer whitespace-nowrap"
+                  >
+                    {{ icon('eye', 'h-3.5 w-3.5') }}
+                    <span>{{ t.portal.viewReceipt }}</span>
+                  </button>
+                  {% else %}
+                  <span class="text-slate-400 dark:text-zinc-500">{{ t.portal.noReceipt }}</span>
+                  {% endif %}
+                  {% if ord.duplicateReceiptImage %}
+                  <div class="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300" title="{{ t.portal.duplicateReceiptHint }}">
+                    {{ icon('alert-triangle', 'h-3 w-3 shrink-0') }}
+                    <span>{{ t.portal.duplicateReceiptBadge }}</span>
+                  </div>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4 font-mono-tabular text-xs font-semibold">
+                  {{ format_currency(ord.totalPaidEtb) }}
+                  <span class="block text-[10px] font-normal text-slate-500 dark:text-zinc-400">{{ t.dashboard.colServiceFee }}: {{ format_currency(ord.serviceFeeEtb) }}</span>
+                </td>
+                <td class="py-3 px-5 text-right text-xs">
+                  {% if ord.status == 'PENDING' %}
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    <button type="button" data-approve-order="{{ ord.id }}" class="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap">
+                      {{ icon('check', 'h-3 w-3') }}
+                      <span>{{ t.portal.approveOrder }}</span>
+                    </button>
+                    <button type="button" data-reject-order="{{ ord.id }}" class="inline-flex items-center gap-1 rounded-md border border-red-300 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/60 disabled:opacity-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 dark:text-red-300 cursor-pointer whitespace-nowrap">
+                      {{ icon('x', 'h-3 w-3') }}
+                      <span>{{ t.portal.declineOrder }}</span>
+                    </button>
+                  </div>
+                  {% else %}
+                  <span class="inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold {{ 'bg-red-500/10 text-red-600 dark:text-red-400' if ord.status == 'FAILED' else 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' }}">
+                    {{ t.customerAuth.declinedBadge if ord.status == 'FAILED' else (t.customerAuth.soldBadge if ord.status in ['PAID', 'CONFIRMED_PAID'] else ord.status) }}
+                  </span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {# Financial Summary, CSV Export & Audit Log #}
+      <div data-portal-section="financials" class="portal-section hidden space-y-6">
+        <div class="space-y-4">
+          <h2 class="font-display text-lg font-bold">{{ t.portal.financialSummaryTitle }}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for fs in financial_summaries %}
+            <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-5 space-y-3">
+              <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                  <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">{{ fs.vehicleName }}</h3>
+                  <p class="font-mono-tabular text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{{ fs.ticketsSold }} {{ t.lotteries.sold }}</p>
+                </div>
+                <button type="button" data-export-csv="{{ fs.lotteryId }}" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer whitespace-nowrap">
+                  {{ icon('download', 'h-3.5 w-3.5') }}
+                  <span>{{ t.portal.exportCsvBtn }}</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <span class="block text-slate-500 dark:text-zinc-400">{{ t.portal.telebirrApprovedLabel }}</span>
+                  <span class="font-mono-tabular font-semibold">{{ format_currency(fs.telebirrApprovedEtb) }}</span>
+                </div>
+                <div>
+                  <span class="block text-slate-500 dark:text-zinc-400">{{ t.portal.cbeApprovedLabel }}</span>
+                  <span class="font-mono-tabular font-semibold">{{ format_currency(fs.cbeApprovedEtb) }}</span>
+                </div>
+                <div>
+                  <span class="block text-slate-500 dark:text-zinc-400">{{ t.portal.cashApprovedLabel }}</span>
+                  <span class="font-mono-tabular font-semibold">{{ format_currency(fs.cashApprovedEtb) }}</span>
+                </div>
+                <div>
+                  <span class="block text-slate-500 dark:text-zinc-400">{{ t.portal.serviceFeesCollectedLabel }}</span>
+                  <span class="font-mono-tabular font-semibold text-amber-600 dark:text-amber-400">{{ format_currency(fs.serviceFeesCollectedEtb) }}</span>
+                </div>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-sm">
+                <span class="font-medium text-slate-600 dark:text-zinc-300">{{ t.portal.grandTotalRevenueLabel }}</span>
+                <span class="font-mono-tabular font-bold text-emerald-600 dark:text-emerald-400">{{ format_currency(fs.grandTotalRevenueEtb) }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] overflow-x-auto">
+          <div class="px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
+            <h2 class="font-display text-base font-semibold">{{ t.portal.auditLogTitle }} ({{ audit_logs_ops|length }})</h2>
+            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{{ t.portal.auditLogSubtitle }}</p>
+          </div>
+          {% if audit_logs_ops|length == 0 %}
+          <div class="p-8 text-center text-sm text-slate-500 dark:text-zinc-400">{{ t.portal.auditNoLogs }}</div>
+          {% else %}
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400">
+              <tr>
+                <th class="py-3 px-5 font-medium">{{ t.portal.colAuditTime }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.portal.colAuditActor }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.portal.colAuditAction }}</th>
+                <th class="py-3 px-5 font-medium">{{ t.portal.colAuditSummary }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+              {% for al in audit_logs_ops %}
+              <tr>
+                <td class="py-3 px-5 font-mono-tabular text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">{{ al.timestampDisplay }}</td>
+                <td class="py-3 px-4 font-mono-tabular text-xs">{{ al.actorEmail }}</td>
+                <td class="py-3 px-4"><span class="rounded border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold">{{ al.actionType }}</span></td>
+                <td class="py-3 px-5 text-xs text-slate-700 dark:text-zinc-200">{{ al.summary }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+        </div>
+      </div>
+
+      {# Prize Management & Repeat-Win Prevention #}
+      <div data-portal-section="prizes" class="portal-section hidden space-y-5">
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/25 px-5 py-4 flex items-start gap-3">
+          {{ icon('shield-check', 'h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5') }}
+          <div>
+            <p class="text-sm font-semibold text-emerald-900 dark:text-emerald-200">{{ t.portal.repeatWinProtection }}</p>
+            <p class="text-xs text-emerald-700 dark:text-emerald-300/90 mt-0.5">{{ t.portal.excludedWinnersHint }}</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] overflow-x-auto">
+          <div class="px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
+            <h2 class="font-display text-base font-semibold">{{ t.portal.prizes }} ({{ prizes|length }})</h2>
+          </div>
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400">
+              <tr>
+                <th class="py-3 px-5 font-medium">{{ t.portal.prizeId }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.winners.colDrawId }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.rules.colVehicle }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.winners.colTicketId }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.rules.colWinning }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.liveDraw.winnerFullNameLabel }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.liveDraw.maskedPhoneLabel }}</th>
+                <th class="py-3 px-5 font-medium text-right">{{ t.portal.claimStatus }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+              {% for pr in prizes %}
+              <tr>
+                <td class="py-3.5 px-5 font-mono-tabular text-xs font-semibold text-amber-600 dark:text-amber-300">{{ pr.prizeId }}</td>
+                <td class="py-3.5 px-4 font-mono-tabular text-xs">{{ pr.drawId }}</td>
+                <td class="py-3.5 px-4 text-xs font-medium">{{ pr.vehicle }}</td>
+                <td class="py-3.5 px-4 font-mono-tabular text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ pr.winningTicketId }}</td>
+                <td class="py-3.5 px-4 font-mono-tabular text-xs font-bold">{{ display_combination(pr.winningCombination) }}</td>
+                <td class="py-3.5 px-4 text-xs">{{ pr.participantName }}</td>
+                <td class="py-3.5 px-4 font-mono-tabular text-xs text-slate-500 dark:text-zinc-400">{{ pr.maskedPhone }}</td>
+                <td class="py-3.5 px-5 text-right">
+                  <select
+                    aria-label="{{ t.portal.claimStatus }} — {{ pr.prizeId }}"
+                    data-prize-claim-select="{{ pr.prizeId }}"
+                    class="rounded-md border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-2.5 py-1 text-xs cursor-pointer"
+                  >
+                    <option value="Assigned" {{ 'selected' if pr.claimStatus == 'Assigned' else '' }}>{{ t.portal.claimAssigned }}</option>
+                    <option value="Verification Pending" {{ 'selected' if pr.claimStatus == 'Verification Pending' else '' }}>{{ t.portal.claimPending }}</option>
+                    <option value="Handed Over" {{ 'selected' if pr.claimStatus == 'Handed Over' else '' }}>{{ t.portal.claimHandedOver }}</option>
+                  </select>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {# Results History Section #}
+      <div data-portal-section="results" class="portal-section hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-display text-lg font-bold">
+            {{ t.winners.resultsTitle }} (<span id="portal-results-count">{{ draw_results|length }}</span>)
+          </h2>
+          <div class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-1">
+            {% set portal_res_tabs = [
+              ('all', t.portal.filterAll),
+              ('REGISTERED_MATCH', t.portal.filterMatched),
+              ('UNREGISTERED_REDRAW', t.portal.filterRedraw),
+            ] %}
+            {% for rid, rlabel in portal_res_tabs %}
+            <button
+              type="button"
+              data-portal-result-filter="{{ rid }}"
+              class="portal-result-filter-btn rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap {{ 'bg-emerald-600 text-white' if rid == 'all' else 'text-slate-600 dark:text-zinc-400' }}"
+            >
+              {{ rlabel }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400">
+              <tr>
+                <th class="py-3 px-5 font-medium">{{ t.winners.colDrawId }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.winners.colRound }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.rules.colVehicle }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.winners.colNumbers }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.winners.colOutcome }}</th>
+                <th class="py-3 px-4 font-medium">{{ t.winners.colTicketId }}</th>
+                <th class="py-3 px-5 font-medium text-right">{{ t.winners.colTime }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+              {% for row in draw_results %}
+              {% set is_match = row.outcomeStatus == 'REGISTERED_MATCH' %}
+              <tr class="portal-result-row" data-outcome="{{ row.outcomeStatus }}">
+                <td class="py-3 px-5 font-mono-tabular text-xs font-semibold">{{ row.drawId }}</td>
+                <td class="py-3 px-4 font-mono-tabular text-xs font-semibold">
+                  R{{ row.roundNumber }}{% if row.attemptNumber %} · #{{ row.attemptNumber }}{% endif %}
+                  {% if row.prizeTierAm %}<span class="block text-[10px] text-slate-500">{{ row.prizeTierAm }}</span>{% endif %}
+                </td>
+                <td class="py-3 px-4 text-xs">{{ row.vehicle }}</td>
+                <td class="py-3 px-4 font-mono-tabular text-xs font-bold text-amber-600 dark:text-amber-300">{{ row.displayCombination }}</td>
+                <td class="py-3 px-4 text-xs">
+                  <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold {{ 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' if is_match else 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300' }}">
+                    {{ t.winners.outcomeMatched if is_match else t.winners.outcomeRedraw }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 font-mono-tabular text-xs">
+                  {% if row.winningTicketId %}
+                    #{{ row.combination }} · {{ row.winningTicketId }}{{ ' · ' + row.participantName if row.participantName else '' }}{{ ' · ' + row.country if row.country else '' }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td class="py-3 px-5 text-xs text-slate-500 dark:text-zinc-400 text-right whitespace-nowrap">{{ row.timestampDisplay }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  {# Create Lottery Modal #}
+  <div id="create-lottery-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="company-create-lottery-title">
+    <div class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-6 space-y-4 my-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 id="company-create-lottery-title" class="font-display text-lg font-bold text-slate-900 dark:text-white">{{ t.portal.newLottery }}</h3>
+        <button type="button" data-close-modal="create-lottery-modal" aria-label="{{ t.portal.cancel }}" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+
+      <div id="create-lottery-error" class="hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-600 dark:text-red-300"></div>
+
+      <form id="create-lottery-form" class="space-y-4">
+        <input type="hidden" id="new-cloned-from-id" value="" />
+        <input type="hidden" id="new-specs" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="new-name" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.vehicleMakeLabel }}</label>
+            <input id="new-name" type="text" required value="" placeholder="{{ t.portal.vehicleMakePlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="new-trim" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.trimEditionLabel }}</label>
+            <input id="new-trim" type="text" required value="" placeholder="{{ t.portal.trimEditionPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="new-category" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.vehicleCategoryLabel }}</label>
+            <select id="new-category" required class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+              <option value="">{{ t.portal.categoryPlaceholder }}</option>
+              <option value="Minivan / Starex">{{ t.portal.categoryMinivan }}</option>
+              <option value="SUV">{{ t.portal.categorySuv }}</option>
+              <option value="Sedan">{{ t.portal.categorySedan }}</option>
+              <option value="Flagship SUV">Flagship SUV</option>
+              <option value="Executive SUV">Executive SUV</option>
+              <option value="Compact Hybrid">Compact Hybrid</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-model-year" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.carModelYearLabel }}</label>
+            <input id="new-model-year" type="text" required value="" placeholder="{{ t.portal.carModelYearPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="new-image" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.vehicleImageLabel }}</label>
+          <input id="new-image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white file:mr-3 file:rounded-md file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white" />
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">{{ t.portal.vehicleImageHint }}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="new-starting-ticket" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.startingTicketLabel }}</label>
+            <input id="new-starting-ticket" type="text" required readonly value="0001" placeholder="{{ t.portal.startingTicketPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 font-mono-tabular text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="new-ticket-price" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.ticketPriceEtbLabel }}</label>
+            <input id="new-ticket-price" type="number" required min="1" value="" placeholder="{{ t.portal.ticketPricePlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 font-mono-tabular text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="new-total-tickets" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.totalTicketsLabel }}</label>
+            <input id="new-total-tickets" type="number" required min="1" max="{{ max_participants_cap }}" value="{{ max_participants_cap }}" placeholder="{{ t.portal.totalTicketsPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 font-mono-tabular text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="new-draw-date" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.scheduledDrawLabel }}</label>
+            <input id="new-draw-date" type="datetime-local" required value="" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="new-market-value" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.marketValuePlateLabel }}</label>
+            <input id="new-market-value" type="text" required value="" placeholder="{{ t.portal.marketValuePlatePlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2.5 font-mono-tabular text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] p-3 cursor-pointer">
+          <input id="new-require-full-sold" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs">
+            <strong class="block text-slate-800 dark:text-zinc-200">{{ t.portal.requireFullSoldLabel }}</strong>
+            <span class="text-slate-500 dark:text-zinc-400">{{ t.portal.requireFullSoldHint }}</span>
+          </span>
+        </label>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" data-close-modal="create-lottery-modal" class="rounded-lg border border-slate-200 dark:border-zinc-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+            {{ t.portal.cancel }}
+          </button>
+          <button type="submit" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white cursor-pointer">
+            {{ t.portal.newLottery }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# Edit Lottery Modal #}
+  <div id="edit-lottery-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="company-edit-lottery-modal-title">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-6 space-y-4 my-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <div>
+          <h3 id="company-edit-lottery-modal-title" class="font-display text-lg font-bold text-slate-900 dark:text-white">{{ t.portal.editModalTitle }}</h3>
+          <p id="edit-lottery-id-label" class="text-xs text-slate-500 dark:text-zinc-400 font-mono-tabular mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="edit-lottery-modal" aria-label="{{ t.portal.cancel }}" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+
+      <div id="edit-lottery-error" class="hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300"></div>
+
+      <form id="edit-lottery-form" class="space-y-3.5">
+        <input type="hidden" id="edit-lottery-id" />
+        <input type="hidden" id="edit-tickets-sold" />
+        <div>
+          <label for="edit-name" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.vehicleNameLabel }}</label>
+          <input id="edit-name" type="text" required minlength="2" maxlength="120" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="edit-image" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.vehicleImageLabel }}</label>
+          <input id="edit-image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white file:mr-3 file:rounded-md file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white" />
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">{{ t.portal.vehicleImageHint }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-draw-date" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.drawDateTimeLabel }}</label>
+            <input id="edit-draw-date" type="datetime-local" required class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="edit-status" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.statusLabel }}</label>
+            <select id="edit-status" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none">
+              <option value="active">{{ t.portal.statusActive }}</option>
+              <option value="paused">{{ t.portal.statusPaused }}</option>
+              <option value="drawn">{{ t.portal.statusDrawn }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-operator-email" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.operatorEmailLabel }}</label>
+          <input
+            id="edit-operator-email"
+            type="email"
+            required
+            {{ 'readonly' if not is_admin_preview else '' }}
+            class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none {{ 'opacity-70 cursor-not-allowed' if not is_admin_preview else '' }}"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-ticket-price" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.ticketPriceLabel }}</label>
+            <input id="edit-ticket-price" type="number" required min="1" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 font-mono-tabular text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="edit-total-tickets" class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">{{ t.portal.totalTicketLimitLabel }}</label>
+            <input id="edit-total-tickets" type="number" required min="1" max="{{ max_participants_cap }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 font-mono-tabular text-sm text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none" />
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-zinc-400 font-mono-tabular">
+              {{ t.portal.soldTicketsHint }}: <span id="edit-sold-hint-value">0</span>
+            </p>
+          </div>
+        </div>
+
+
+        <label class="flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] p-3 cursor-pointer">
+          <input id="edit-require-full-sold" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs">
+            <strong class="block text-slate-800 dark:text-zinc-200">{{ t.portal.requireFullSoldLabel }}</strong>
+            <span class="text-slate-500 dark:text-zinc-400">{{ t.portal.requireFullSoldHint }}</span>
+          </span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-zinc-800">
+          <button type="button" data-close-modal="edit-lottery-modal" class="rounded-lg border border-slate-200 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+            {{ t.portal.cancel }}
+          </button>
+          <button type="submit" id="save-edit-lottery-btn" class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 px-5 py-2 text-sm font-semibold text-white cursor-pointer">
+            {{ t.portal.saveChanges }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {# Receipt Preview Modal #}
+  <div id="portal-receipt-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+        <div>
+          <h3 id="portal-receipt-title" class="font-display text-base font-bold text-slate-900 dark:text-white">{{ t.portal.receiptCol }}</h3>
+          <p id="portal-receipt-sub" class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="portal-receipt-modal" aria-label="Close receipt preview" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="portal-receipt-dup-banner" class="hidden rounded-lg border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+          {{ icon('alert-triangle', 'h-4 w-4 shrink-0') }}
+          <span>{{ t.portal.duplicateReceiptBadge }} — {{ t.portal.duplicateReceiptHint }}</span>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] p-2 flex items-center justify-center max-h-[55vh] overflow-auto">
+          <img id="portal-receipt-img" src="" alt="Payment receipt" class="max-h-[50vh] w-auto rounded-lg object-contain" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
+          <span id="portal-receipt-filename" class="font-mono-tabular truncate"></span>
+          <span id="portal-receipt-sender" class="font-mono-tabular"></span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="portal-receipt-tx" class="font-mono-tabular font-semibold text-slate-700 dark:text-zinc-200"></span>
+          <a id="portal-receipt-verify-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+            {{ icon('external-link', 'h-3.5 w-3.5') }}
+            <span id="portal-receipt-verify-label">{{ t.portal.verifyTelebirrBtn }}</span>
+          </a>
+        </div>
+        <div id="portal-receipt-actions" class="hidden flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+          <button type="button" id="modal-reject-order-btn" class="rounded-lg border border-red-300 dark:border-red-900/60 px-4 py-2 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer">{{ t.portal.declineOrder }}</button>
+          <button type="button" id="modal-approve-order-btn" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white cursor-pointer">{{ t.portal.approveOrder }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# Decline / Reject Order Reason Modal #}
+  <div id="portal-reject-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-labelledby="portal-reject-title">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+        <div>
+          <h3 id="portal-reject-title" class="font-display text-base font-bold text-slate-900 dark:text-white">{{ t.portal.declineModalTitle }}</h3>
+          <p id="portal-reject-order-id" class="font-mono-tabular text-xs text-slate-500 dark:text-zinc-400 mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="portal-reject-modal" aria-label="{{ t.portal.cancel }}" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+      <form id="portal-reject-form" class="p-5 space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-reject-preset="{{ t.portal.declinePresetUnpaid }}" class="rounded-md border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-red-500 cursor-pointer">{{ t.portal.declinePresetUnpaid }}</button>
+          <button type="button" data-reject-preset="{{ t.portal.rejectPresetPartial }}" class="rounded-md border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-red-500 cursor-pointer">{{ t.portal.rejectPresetPartial }}</button>
+          <button type="button" data-reject-preset="{{ t.portal.rejectPresetDuplicate }}" class="rounded-md border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-red-500 cursor-pointer">{{ t.portal.rejectPresetDuplicate }}</button>
+          <button type="button" data-reject-preset="{{ t.portal.rejectPresetMismatch }}" class="rounded-md border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-red-500 cursor-pointer">{{ t.portal.rejectPresetMismatch }}</button>
+        </div>
+        <div>
+          <label for="reject-reason-input" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">{{ t.portal.rejectReasonLabel }}</label>
+          <textarea id="reject-reason-input" rows="3" required placeholder="{{ t.portal.rejectReasonPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-red-500 focus:outline-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+          <button type="button" data-close-modal="portal-reject-modal" class="rounded-lg border border-slate-200 dark:border-zinc-700 px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">{{ t.portal.cancel }}</button>
+          <button type="submit" id="confirm-reject-btn" class="rounded-lg bg-red-600 hover:bg-red-500 px-4 py-2 text-xs font-semibold text-white cursor-pointer">{{ t.portal.confirmDeclineBtn }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# Offline / Walk-In Cash Ticket Booking Modal #}
+  <div id="portal-offline-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="portal-offline-title">
+    <div class="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+        <div>
+          <h3 id="portal-offline-title" class="font-display text-base font-bold text-slate-900 dark:text-white">{{ t.portal.offlineModalTitle }}</h3>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{{ t.portal.offlineCashSubtitle }}</p>
+        </div>
+        <button type="button" data-close-modal="portal-offline-modal" aria-label="{{ t.portal.cancel }}" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+      <div id="offline-booking-error" class="hidden mx-5 mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-600 dark:text-red-300"></div>
+      <form id="portal-offline-form" class="p-5 space-y-4">
+        <div>
+          <label for="offline-lottery-select" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">{{ t.rules.colVehicle }}</label>
+          <select id="offline-lottery-select" required class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white">
+            <option value="" disabled selected>{{ t.portal.offlineSelectVehicle if active_assigned|length else t.portal.offlineNoVehicles }}</option>
+            {% for car in active_assigned %}
+            <option value="{{ car.id }}">{{ car.name }}{% if car.carModelYear and car.carModelYear|lower not in car.name|lower %} {{ car.carModelYear }}{% endif %} ({{ format_currency(car.ticketPriceEtb) }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="offline-buyer-name" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">{{ t.checkout.fullNameLabel }}</label>
+            <input id="offline-buyer-name" type="text" required minlength="2" placeholder="{{ t.checkout.fullNameInputPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="offline-buyer-phone" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">{{ t.checkout.mobileLabel }}</label>
+            <input id="offline-buyer-phone" type="tel" required placeholder="+251 9XX XXX XXX" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 font-mono-tabular text-sm text-slate-900 dark:text-white" />
+          </div>
+        </div>
+        <div>
+          <label for="offline-buyer-region" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">{{ t.checkout.regionLabel }}</label>
+          <select id="offline-buyer-region" required class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-sm text-slate-900 dark:text-white">
+            {% for region in ethiopian_regions %}
+            <option value="{{ region }}" {% if region == "Addis Ababa" %}selected{% endif %}>{{ region }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="offline-agent-code" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">{{ t.checkout.agentCodeLabel }}</label>
+            <input id="offline-agent-code" type="text" maxlength="32" placeholder="{{ t.checkout.agentCodePlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 font-mono-tabular text-sm uppercase text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="offline-cash-ref" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">{{ t.portal.cashRefLabel }}</label>
+            <input id="offline-cash-ref" type="text" maxlength="64" placeholder="{{ t.portal.cashRefPlaceholder }}" class="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 font-mono-tabular text-sm uppercase text-slate-900 dark:text-white" />
+          </div>
+        </div>
+        <div class="space-y-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-700 dark:text-zinc-200">{{ t.portal.selectAvailableTicketsLabel }}</span>
+            <input id="offline-ticket-search" type="text" inputmode="numeric" maxlength="4" placeholder="0001–2000..." class="w-28 rounded-md border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11151B] px-2.5 py-1 font-mono-tabular text-xs" />
+          </div>
+          <div id="offline-selected-pills" class="flex flex-wrap items-center gap-1 text-xs font-mono-tabular text-emerald-700 dark:text-emerald-300"></div>
+          <div id="offline-ticket-grid" class="grid grid-cols-5 md:grid-cols-8 xl:grid-cols-12 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+          <button type="button" data-close-modal="portal-offline-modal" class="rounded-lg border border-slate-200 dark:border-zinc-700 px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">{{ t.portal.cancel }}</button>
+          <button type="submit" id="offline-submit-btn" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white cursor-pointer">{{ t.portal.confirmOfflineBooking }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script id="portal-boot-data" type="application/json">
+{{ {
+  "lang": lang,
+  "isAdmin": is_admin_preview,
+  "maxParticipants": max_participants_cap,
+  "limitTooLowErr": t.portal.limitTooLowErr,
+  "saveChanges": t.portal.saveChanges,
+  "saving": t.portal.saving,
+  "portal": t.portal,
+  "liveDraw": t.liveDraw,
+  "lotteries": lotteries,
+  "takenTicketNumbers": taken_ticket_numbers_map,
+  "pendingTicketNumbers": pending_ticket_numbers_map,
+  "notifications": notifications or [],
+  "unreadNotificationsCount": unread_notifications_count or 0
+}|tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/ball_machine_3d.js"></script>
+<script src="/static/js/live_draw.js?v=8"></script>
+<script src="/static/js/portal.js?v=3"></script>
+{% endblock %}

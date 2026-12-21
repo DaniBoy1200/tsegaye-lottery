@@ -1,0 +1,54 @@
+{% from "partials/icons.html" import icon %}
+{% set landing_links = [
+  ("home", t.nav.home, "/?lang=" ~ lang, "home"),
+  ("lotteries", t.nav.lotteries, "/lotteries?lang=" ~ lang, "car"),
+  ("how-it-works", t.nav.howItWorks, "/how-it-works?lang=" ~ lang, "play-circle"),
+  ("winners", t.nav.winners, "/winners?lang=" ~ lang, "trophy"),
+  ("rules", t.landing.rulesNav, "/rules?lang=" ~ lang, "shield-check"),
+  ("contact", t.nav.contact, "/contact?lang=" ~ lang, "phone"),
+] %}
+<div class="home-shell">
+  <aside class="home-rail" aria-label="{{ t.nav.home }}">
+    <a class="home-brand" href="/?lang={{ lang }}" aria-label="{{ t.landing.brandName }}">
+      <img src="/car%20logo.png" alt="" />
+      <span><strong>{{ t.landing.brandName }}</strong><small>{{ t.landing.brandShort }}</small></span>
+    </a>
+    <nav class="home-rail-nav" aria-label="{{ t.nav.home }}">
+      {% for page_key, label, href, icon_name in landing_links %}
+      <a class="{{ 'is-current' if active_page == page_key else '' }}" href="{{ href }}" {% if active_page == page_key %}aria-current="page"{% endif %}>
+        {{ icon(icon_name, 'h-4 w-4') }}<span>{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="home-rail-bottom">
+      <span class="home-live-dot"></span>
+      <span>{{ t.landing.eyebrow }}</span>
+    </div>
+  </aside>
+
+  <div class="home-main">
+    <header class="home-topbar">
+      <a class="home-top-brand" href="/?lang={{ lang }}" aria-label="{{ t.landing.brandName }}">
+        <img src="/car%20logo.png" alt="" />
+        <span>{{ t.landing.brandName }}</span>
+      </a>
+      <button type="button" class="home-menu-button" data-home-menu data-open-label="{{ t.landing.openMenu }}" data-close-label="{{ t.landing.closeMenu }}" aria-expanded="false" aria-controls="home-mobile-drawer" aria-label="{{ t.landing.openMenu }}">
+        {{ icon('menu', 'h-5 w-5') }}
+      </button>
+      <div class="home-top-actions">
+        <div class="home-language-group" role="group" aria-label="{{ t.langToggleLabel }}">
+          {% for opt in lang_options %}
+          <button type="button" data-toggle-lang="{{ opt.code }}" aria-label="{{ opt.label }}" aria-pressed="{{ 'true' if opt.code == lang else 'false' }}" class="{{ 'is-active' if opt.code == lang else '' }}">{{ opt.short }}</button>
+          {% endfor %}
+        </div>
+        <a class="home-top-buy" href="/lotteries?lang={{ lang }}">{{ t.nav.buyTicket }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
+      </div>
+    </header>
+
+    <nav id="home-mobile-drawer" class="home-mobile-drawer" aria-label="{{ t.nav.home }}" aria-hidden="true">
+      {% for page_key, label, href, icon_name in landing_links %}
+      <a class="{{ 'is-current' if active_page == page_key else '' }}" href="{{ href }}" {% if active_page == page_key %}aria-current="page"{% endif %}>
+        {{ icon(icon_name, 'h-4 w-4') }}<span>{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>

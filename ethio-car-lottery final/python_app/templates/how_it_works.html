@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block page_title %}{{ t.landing.howTitle }} — {{ t.landing.brandName }}{% endblock %}
+{% block page_description %}{{ t.landing.howDescription }}{% endblock %}
+{% block page_icon %}/car%20logo.png{% endblock %}
+{% block apple_touch_icon %}/car%20logo.png{% endblock %}
+
+{% block content %}
+{% set active_page = "how-it-works" %}
+{% include "partials/landing_shell_start.html" %}
+    <main class="home-content home-subpage-content">
+      <section id="how-it-works" class="home-detail-section" aria-labelledby="how-it-works-title">
+        <div class="home-section-heading">
+          <p class="home-kicker">{{ t.nav.howItWorks }}</p>
+          <h1 id="how-it-works-title">{{ t.landing.howTitle }}</h1>
+          <p>{{ t.landing.howDescription }}</p>
+        </div>
+        <div class="home-steps-grid">
+          <article class="home-step-card">
+            <span>01</span>
+            <h2>{{ t.landing.howStepOneTitle }}</h2>
+            <p>{{ t.landing.howStepOneDesc }}</p>
+          </article>
+          <article class="home-step-card">
+            <span>02</span>
+            <h2>{{ t.landing.howStepTwoTitle }}</h2>
+            <p>{{ t.landing.howStepTwoDesc }}</p>
+          </article>
+          <article class="home-step-card">
+            <span>03</span>
+            <h2>{{ t.landing.howStepThreeTitle }}</h2>
+            <p>{{ t.landing.howStepThreeDesc }}</p>
+          </article>
+        </div>
+        <a class="home-primary-button home-subpage-action" href="/lotteries?lang={{ lang }}">{{ t.landing.pickNumber }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
+      </section>
+      {% include "partials/landing_footer.html" %}
+    </main>
+{% include "partials/landing_shell_end.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/home.js?v=1" defer></script>
+{% endblock %}

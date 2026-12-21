@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col bg-[#090B0E] text-zinc-100">
+  {# Ethiopian tri-color accent bar #}
+  <div class="h-[3px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600"></div>
+
+  {# Top Bar #}
+  <header class="border-b border-zinc-800 bg-[#0B0E14]">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/lotteries?section=dashboard&lang={{ lang }}" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-emerald-500 hover:text-white transition-colors">
+          {{ icon('arrow-left', 'h-3.5 w-3.5') }}
+          <span>{{ t.nav.backBtn }}</span>
+        </a>
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-sm">tb</div>
+          <div>
+            <p class="font-display text-sm sm:text-base font-bold text-white leading-tight">{{ t.telebirrCheckout.gatewayTitle }}</p>
+            <p class="text-[11px] text-zinc-400">{{ t.brand }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="rounded-md border px-2.5 py-1 font-mono-tabular text-[11px] font-bold tracking-wider {{ 'border-amber-500/40 bg-amber-500/15 text-amber-300' if sandbox_mode else 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' }}">
+          {{ t.telebirrCheckout.sandboxBadge if sandbox_mode else t.telebirrCheckout.liveBadge }}
+        </span>
+        <div
+          role="group"
+          aria-label="Language"
+          class="inline-flex items-center gap-0.5 rounded-lg border border-zinc-700 bg-[#11151B] p-0.5 shrink-0"
+        >
+          {{ icon('globe', 'h-3.5 w-3.5 text-emerald-400 ml-1.5 mr-0.5 hidden sm:block') }}
+          {% for opt in lang_options %}
+            {% set is_lang_active = opt.code == lang %}
+            <a
+              href="/telebirr/checkout/{{ order.id }}?lang={{ opt.code }}"
+              aria-label="{{ opt.label }}"
+              aria-current="{{ 'true' if is_lang_active else 'false' }}"
+              class="rounded-md px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap {{ 'bg-emerald-600 text-white' if is_lang_active else 'text-zinc-300 hover:text-white' }}"
+            >
+              {{ opt.short }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-8 sm:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      {# Left Column: Order & Ticket Summary #}
+      <section class="lg:col-span-7 rounded-2xl border border-zinc-800 bg-[#11151B] overflow-hidden shadow-xl">
+        <div class="border-b border-zinc-800 bg-[#0D1015] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-zinc-400">{{ t.telebirrCheckout.merchantLabel }}</p>
+            <p class="font-display text-base font-bold text-white">{{ t.telebirrCheckout.merchantName }}</p>
+          </div>
+          <span id="tb-order-status-badge" class="rounded-md border px-3 py-1 font-mono-tabular text-xs font-bold {{ 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' if is_paid else 'border-amber-500/40 bg-amber-500/15 text-amber-300' }}">
+            {{ t.telebirrCheckout.orderPaidBadge if is_paid else t.telebirrCheckout.orderPendingBadge }}
+          </span>
+        </div>
+
+        <div class="p-6 space-y-4 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-zinc-800 bg-[#090B0E] p-4">
+            <div>
+              <p class="text-xs text-zinc-400">{{ t.telebirrCheckout.orderIdLabel }}</p>
+              <p class="font-mono-tabular font-semibold text-white mt-0.5">{{ order.id }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-zinc-400">{{ t.telebirrCheckout.prepayIdLabel }}</p>
+              <p id="tb-prepay-id" class="font-mono-tabular font-semibold text-emerald-400 mt-0.5">{{ order.prepayId or order.telebirrRef }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-zinc-400">{{ t.checkout.participantLabel }}</p>
+              <p class="font-semibold text-white mt-0.5">{{ order.participantName }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-zinc-400">{{ t.telebirrCheckout.payerMobile }}</p>
+              <p class="font-mono-tabular font-semibold text-white mt-0.5">{{ order.phoneNumber }}</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-zinc-800 bg-[#090B0E] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-zinc-400">{{ t.telebirrCheckout.vehicleLabel }}</span>
+              <span class="font-display font-semibold text-white">{{ order.carName }}</span>
+            </div>
+            <div>
+              <p class="text-xs text-zinc-400 mb-1.5">{{ t.telebirrCheckout.ticketIdsLabel }}</p>
+              <div class="flex flex-wrap gap-2">
+                {% for tid in (order.ticketIds or []) %}
+                <span class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-mono-tabular text-xs font-semibold text-amber-300">{{ tid }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-zinc-400 mb-1.5">{{ t.telebirrCheckout.numbersLabel }}</p>
+              <div class="flex flex-wrap gap-2">
+                {% for num in order.ticketNumbers %}
+                <span class="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono-tabular text-xs font-semibold text-emerald-300">{{ display_combination(num) }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-zinc-800 bg-[#090B0E] divide-y divide-zinc-800">
+            <div class="flex items-center justify-between px-4 py-3">
+              <span class="text-zinc-400">{{ t.telebirrCheckout.subtotalLabel }} ({{ order.ticketNumbers|length }} × {{ format_currency(order.ticketPriceEtb) }})</span>
+              <span class="font-mono-tabular font-medium text-white">{{ format_currency(order.ticketNumbers|length * order.ticketPriceEtb) }}</span>
+            </div>
+            <div class="flex items-center justify-between px-4 py-4 bg-[#11151B]">
+              <span class="font-semibold text-white">{{ t.telebirrCheckout.totalLabel }}</span>
+              <span class="font-mono-tabular text-xl font-bold text-emerald-400">{{ format_currency(order.totalPaidEtb) }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {# Right Column: Telebirr Sandbox Authorization & Webhook Result #}
+      <section class="lg:col-span-5 rounded-2xl border border-zinc-800 bg-[#11151B] p-6 space-y-5 shadow-xl">
+        <div id="tb-error-box" role="alert" class="hidden rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-3 text-xs sm:text-sm text-red-300"></div>
+
+        <div id="tb-pay-panel" class="{{ 'hidden' if is_paid else 'space-y-5' }}">
+          <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
+              {{ icon('shield-check', 'h-5 w-5') }}
+            </div>
+            <div>
+              <h1 class="font-display text-lg font-bold text-white">{{ t.telebirrCheckout.gatewayTitle }}</h1>
+              <p class="text-xs text-zinc-400 mt-0.5">{{ t.checkout.pendingNotice }}</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="tb-payer-phone" class="block text-xs font-medium text-zinc-300 mb-1.5">{{ t.telebirrCheckout.payerMobile }}</label>
+              <input id="tb-payer-phone" type="tel" value="{{ order.phoneNumber }}" readonly class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2.5 font-mono-tabular text-sm text-zinc-300 focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="tb-pin-input" class="block text-xs font-medium text-zinc-300 mb-1.5">{{ t.telebirrCheckout.pinLabel }}</label>
+              <input id="tb-pin-input" type="password" maxlength="6" value="123456" class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2.5 font-mono-tabular text-center text-lg tracking-[0.4em] text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="tb-authorize-btn"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 px-5 py-3.5 text-sm font-semibold text-white transition-colors cursor-pointer"
+          >
+            {{ icon('lock', 'h-4 w-4') }}
+            <span id="tb-authorize-label">{{ t.telebirrCheckout.authorizeBtn }}</span>
+          </button>
+
+          <a href="/lotteries?section=dashboard&lang={{ lang }}" class="block w-full text-center rounded-lg border border-zinc-700 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
+            {{ t.telebirrCheckout.cancelReturn }}
+          </a>
+        </div>
+
+        {# Paid + Automatic +251 SMS Confirmation Receipt View #}
+        <div id="tb-paid-panel" class="{{ 'space-y-5' if is_paid else 'hidden space-y-5' }}">
+          <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-start gap-3">
+            {{ icon('check-circle-2', 'h-5 w-5 text-emerald-400 shrink-0 mt-0.5') }}
+            <div>
+              <p class="text-sm font-bold text-emerald-300">{{ t.telebirrCheckout.webhookVerified }}</p>
+              <p class="font-mono-tabular text-xs text-zinc-300 mt-1">
+                {{ t.checkout.telebirrTx }}: <strong id="tb-paid-ref" class="text-white">{{ order.telebirrRef }}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-zinc-800 bg-[#090B0E] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-semibold text-amber-400">
+                {{ icon('smartphone', 'h-4 w-4') }}
+                <span>{{ t.telebirrCheckout.smsDispatchedTitle }}</span>
+              </div>
+              <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono-tabular text-[10px] font-semibold text-emerald-300">
+                {{ t.dashboard.smsDeliveredBadge }}
+              </span>
+            </div>
+
+            <div class="text-xs text-zinc-400 space-y-1">
+              <p>{{ t.dashboard.smsRecipient }}: <span id="tb-sms-phone" class="font-mono-tabular text-white font-semibold">{{ sms_receipt.phoneNumber if sms_receipt else order.phoneNumber }}</span></p>
+              <p>{{ t.dashboard.smsTicketIds }}: <span id="tb-sms-tickets" class="font-mono-tabular text-amber-300 font-semibold">{{ (sms_receipt.ticketIds|join(', ')) if sms_receipt else ((order.ticketIds or [])|join(', ')) }}</span></p>
+              <p>{{ t.dashboard.smsNumbers }}: <span id="tb-sms-combos" class="font-mono-tabular text-emerald-300 font-semibold">{{ (sms_receipt.combinations|join(', ')) if sms_receipt else '' }}</span></p>
+            </div>
+
+            <div id="tb-sms-message" class="rounded-lg border border-zinc-800 bg-[#11151B] p-3 font-mono-tabular text-xs text-zinc-200 leading-relaxed">
+              {{ sms_receipt.message if sms_receipt else '' }}
+            </div>
+          </div>
+
+          <a
+            href="/lotteries?section=dashboard&lang={{ lang }}"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition-colors"
+          >
+            {{ icon('ticket', 'h-4 w-4') }}
+            <span>{{ t.telebirrCheckout.returnDashboardBtn }}</span>
+          </a>
+        </div>
+
+        <p class="text-[11px] text-zinc-500 leading-relaxed border-t border-zinc-800 pt-4">
+          {{ t.telebirrCheckout.idempotentNote }}
+        </p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script id="telebirr-checkout-boot" type="application/json">
+{{ {
+  "orderId": order.id,
+  "lang": lang,
+  "isPaid": is_paid,
+  "paidBadge": t.telebirrCheckout.orderPaidBadge,
+  "processingLabel": t.telebirrCheckout.processingBtn,
+  "authorizeLabel": t.telebirrCheckout.authorizeBtn,
+  "pinErr": t.checkout.telebirrPinErr
+}|tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var bootEl = document.getElementById('telebirr-checkout-boot');
+  var boot = bootEl ? JSON.parse(bootEl.textContent || '{}') : {};
+  var authBtn = document.getElementById('tb-authorize-btn');
+  var authLabel = document.getElementById('tb-authorize-label');
+  var pinInput = document.getElementById('tb-pin-input');
+  var errBox = document.getElementById('tb-error-box');
+  var payPanel = document.getElementById('tb-pay-panel');
+  var paidPanel = document.getElementById('tb-paid-panel');
+  var statusBadge = document.getElementById('tb-order-status-badge');
+
+  function showErr(msg) {
+    if (!errBox) return;
+    if (!msg) {
+      errBox.classList.add('hidden');
+      errBox.textContent = '';
+    } else {
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+  }
+
+  if (authBtn) {
+    authBtn.addEventListener('click', async function () {
+      var pin = pinInput ? pinInput.value.trim() : '';
+      if (pin.length < 4) {
+        showErr(boot.pinErr || 'Please enter your Telebirr PIN (Sandbox demo PIN: 123456).');
+        return;
+      }
+      showErr('');
+      authBtn.disabled = true;
+      if (authLabel) authLabel.textContent = boot.processingLabel || 'Processing Telebirr Webhook...';
+
+      try {
+        var res = await fetch('/api/payments/telebirr/notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            merch_order_id: boot.orderId,
+            orderId: boot.orderId,
+            trade_status: 'Completed',
+            pin: pin
+          })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          throw new Error(data.detail || 'Telebirr webhook confirmation failed.');
+        }
+
+        var order = data.order || {};
+        var sms = data.smsReceipt || {};
+        if (statusBadge) {
+          statusBadge.className = 'rounded-md border px-3 py-1 font-mono-tabular text-xs font-bold border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+          statusBadge.textContent = boot.paidBadge || 'PAYMENT PAID';
+        }
+        var refEl = document.getElementById('tb-paid-ref');
+        if (refEl) refEl.textContent = order.telebirrRef || '';
+        var phoneEl = document.getElementById('tb-sms-phone');
+        if (phoneEl) phoneEl.textContent = sms.phoneNumber || order.phoneNumber || '';
+        var ticketsEl = document.getElementById('tb-sms-tickets');
+        if (ticketsEl) ticketsEl.textContent = Array.isArray(sms.ticketIds) ? sms.ticketIds.join(', ') : '';
+        var combosEl = document.getElementById('tb-sms-combos');
+        if (combosEl) combosEl.textContent = Array.isArray(sms.combinations) ? sms.combinations.join(', ') : '';
+        var msgEl = document.getElementById('tb-sms-message');
+        if (msgEl) msgEl.textContent = sms.message || '';
+
+        if (payPanel) payPanel.classList.add('hidden');
+        if (paidPanel) paidPanel.classList.remove('hidden');
+      } catch (err) {
+        showErr(err.message);
+        authBtn.disabled = false;
+        if (authLabel) authLabel.textContent = boot.authorizeLabel || 'Authorize & Pay Now';
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

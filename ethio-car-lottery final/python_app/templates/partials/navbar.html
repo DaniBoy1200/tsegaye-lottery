@@ -1,0 +1,250 @@
+{% from "partials/icons.html" import icon %}
+{% set is_cust_authed = customer_session and customer_session.authenticated and customer_session.customer %}
+<header class="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-zinc-800/80 bg-white/95 dark:bg-[#090B0E]/95 backdrop-blur-md">
+  <div class="h-[2px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600" aria-hidden="true"></div>
+  <div class="nav-header-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
+    <div class="nav-brand flex items-center gap-3 shrink-0">
+      {% if active_section %}
+      <a
+        href="/lotteries?lang={{ lang }}"
+        id="nav-back-btn"
+        aria-label="{{ t.nav.backBtn }}"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+      >
+        {{ icon('arrow-left', 'h-4 w-4') }}
+        <span>{{ t.nav.backBtn }}</span>
+      </a>
+      {% endif %}
+      <a
+        href="/lotteries?lang={{ lang }}"
+        class="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        aria-label="{{ t.brand }}"
+      >
+        <img
+          src="/car%20logo.png"
+          alt="{{ t.brand }}"
+          class="h-11 w-auto max-w-[180px] object-contain"
+        />
+      </a>
+    </div>
+
+    <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-zinc-300">
+      <a
+        href="/?lang={{ lang }}"
+        class="transition-colors whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-slate-900 dark:hover:text-white hover:border-emerald-500"
+      >
+        {{ t.nav.home }}
+      </a>
+      {% set nav_links = [
+        ('lotteries', t.nav.lotteries),
+        ('how-it-works', t.nav.howItWorks),
+        ('rules', t.nav.rules),
+        ('winners', t.nav.winners),
+        ('dashboard', t.nav.dashboard),
+        ('faq', t.nav.faq),
+        ('contact', t.nav.contact),
+      ] %}
+      {% for sec_id, sec_label in nav_links %}
+        {% set is_nav_active = (active_section == sec_id) or (sec_id == 'winners' and active_section == 'live-draw') %}
+        <a
+          href="/lotteries?section={{ sec_id }}&lang={{ lang }}"
+          data-nav-section="{{ sec_id }}"
+          class="transition-colors whitespace-nowrap shrink-0 py-1 border-b {{ 'text-emerald-600 dark:text-emerald-400 border-emerald-500 font-semibold' if is_nav_active else 'border-transparent hover:text-slate-900 dark:hover:text-white hover:border-emerald-500' }}"
+        >
+          {{ sec_label }}
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="nav-controls flex items-center gap-2.5 shrink-0">
+      <div
+        role="group"
+        aria-label="Language"
+        class="inline-flex items-center gap-0.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#11151B] p-0.5 shrink-0"
+      >
+        {{ icon('globe', 'h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ml-1.5 mr-0.5 hidden sm:block') }}
+        {% for opt in lang_options %}
+          {% set is_lang_active = opt.code == lang %}
+          <button
+            type="button"
+            data-toggle-lang="{{ opt.code }}"
+            aria-label="{{ opt.label }}"
+            aria-pressed="{{ 'true' if is_lang_active else 'false' }}"
+            class="rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap {{ 'bg-emerald-600 text-white' if is_lang_active else 'text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white' }}"
+          >
+            {{ opt.short }}
+          </button>
+        {% endfor %}
+      </div>
+
+      <button
+        type="button"
+        id="nav-auth-logged-out"
+        data-open-auth="login"
+        class="{{ 'hidden' if is_cust_authed else 'hidden sm:inline-flex' }} items-center justify-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+      >
+        {{ icon('user-check', 'h-4 w-4') }}
+        <span>{{ t.nav.loginRegister }}</span>
+      </button>
+
+      {% set cust_unread_msgs = (customer_session.unreadMessageCount or 0) if is_cust_authed else 0 %}
+      <div
+        id="nav-auth-logged-in"
+        class="{{ 'inline-flex' if is_cust_authed else 'hidden' }} items-center gap-2 min-w-0"
+      >
+        <button
+          type="button"
+          id="nav-messages-btn"
+          data-open-messages
+          class="relative inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11151B] hover:border-emerald-500/60 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-200 transition-colors cursor-pointer whitespace-nowrap"
+          title="{{ t.nav.messages }}"
+        >
+          {{ icon('bell', 'h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0') }}
+          <span class="hidden xl:inline">{{ t.nav.messages }}</span>
+          <span
+            id="nav-messages-badge"
+            class="{{ '' if cust_unread_msgs > 0 else 'hidden ' }}inline-flex items-center justify-center rounded-full bg-amber-500 text-black font-mono-tabular text-[10px] font-bold min-w-[18px] h-[18px] px-1"
+          >{{ cust_unread_msgs }}</span>
+        </button>
+        <button
+          type="button"
+          data-open-my-tickets
+          class="nav-user-pill inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
+          title="{{ t.nav.myTickets }}"
+        >
+          {{ icon('user-check', 'h-3.5 w-3.5 shrink-0') }}
+          <span id="nav-auth-user-name" class="max-w-[88px] sm:max-w-[110px] truncate">{{ customer_session.customer.participantName if is_cust_authed else '' }}</span>
+          <span id="nav-auth-user-phone" class="nav-user-phone font-mono-tabular text-[11px] opacity-80">{{ '(' + customer_session.customer.maskedPhone + ')' if is_cust_authed else '' }}</span>
+        </button>
+        <button
+          type="button"
+          data-customer-logout
+          class="nav-desktop-logout inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11151B] hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {{ icon('log-out', 'h-3.5 w-3.5') }}
+          <span>{{ t.nav.logout }}</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        data-open-checkout
+        class="hidden sm:inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+      >
+        {{ t.nav.buyTicket }}
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        class="lg:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-800 p-2 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-900 min-w-[44px] min-h-[44px]"
+      >
+        <span id="mobile-icon-open">{{ icon('menu', 'h-5 w-5') }}</span>
+        <span id="mobile-icon-close" class="hidden">{{ icon('x', 'h-5 w-5') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu-drawer" class="hidden lg:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] px-4 py-4 space-y-2">
+    {% if active_section %}
+      <a
+        href="/lotteries?lang={{ lang }}"
+        class="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+      >
+        {{ icon('arrow-left', 'h-4 w-4') }}
+        <span>{{ t.nav.backBtn }}</span>
+      </a>
+    {% endif %}
+    <a
+      href="/?lang={{ lang }}"
+      class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70"
+    >
+      {{ t.nav.home }}
+    </a>
+    {% for sec_id, sec_label in nav_links %}
+      <a
+        href="/lotteries?section={{ sec_id }}&lang={{ lang }}"
+        data-nav-section="{{ sec_id }}"
+        class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70"
+      >
+        {{ sec_label }}
+      </a>
+    {% endfor %}
+
+    <button
+      type="button"
+      id="mobile-auth-logged-out"
+      data-open-auth="login"
+      class="{{ 'hidden' if is_cust_authed else 'w-full inline-flex' }} items-center justify-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+    >
+      {{ icon('user-check', 'h-4 w-4') }}
+      <span>{{ t.nav.loginRegister }}</span>
+    </button>
+
+    <div
+      id="mobile-auth-logged-in"
+      class="{{ '' if is_cust_authed else 'hidden ' }}rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2"
+    >
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <div>
+          <p id="mobile-auth-user-name" class="font-semibold text-emerald-800 dark:text-emerald-300">{{ customer_session.customer.participantName if is_cust_authed else '' }}</p>
+          <p id="mobile-auth-user-phone" class="font-mono-tabular text-slate-600 dark:text-zinc-400">{{ customer_session.customer.phoneNumber if is_cust_authed else '' }}</p>
+        </div>
+        <button
+          type="button"
+          data-customer-logout
+          class="inline-flex items-center gap-1 rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-300"
+        >
+          {{ icon('log-out', 'h-3.5 w-3.5') }}
+          <span>{{ t.nav.logout }}</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          data-open-my-tickets
+          class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-white dark:bg-[#11151B] px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+        >
+          {{ icon('ticket', 'h-3.5 w-3.5') }}
+          <span>{{ t.nav.myTickets }}</span>
+        </button>
+        <button
+          type="button"
+          id="mobile-messages-btn"
+          data-open-messages
+          class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11151B] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-200"
+        >
+          {{ icon('bell', 'h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400') }}
+          <span>{{ t.nav.messages }}</span>
+          <span
+            id="mobile-messages-badge"
+            class="{{ '' if cust_unread_msgs > 0 else 'hidden ' }}inline-flex items-center justify-center rounded-full bg-amber-500 text-black font-mono-tabular text-[10px] font-bold min-w-[18px] h-[18px] px-1"
+          >{{ cust_unread_msgs }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-1">
+      <button
+        type="button"
+        data-open-checkout
+        class="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition-colors"
+      >
+        {{ t.nav.joinNow }}
+      </button>
+    </div>
+  </div>
+</header>
+<div class="customer-mobile-actions lg:hidden" aria-label="Quick actions">
+  <a
+    href="tel:+251911204800"
+    class="inline-flex items-center justify-center rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-center text-xs font-bold text-emerald-300"
+  >Call Agent / ይደውሉልን</a>
+  <button
+    type="button"
+    data-open-checkout
+    class="inline-flex items-center justify-center rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950"
+  >Lucky Pick</button>
+</div>

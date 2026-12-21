@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "CarLottery": {
+      "title": "CarLottery",
+      "description": "A luxury vehicle raffle listing managed by administrators or assigned company operators and publicly viewable.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "trim": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "carModelYear": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "startingTicketNumber": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "marketValueDisplay": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "marketValueEtb": { "type": "number" },
+        "ticketPriceEtb": { "type": "number" },
+        "totalTickets": { "type": "number" },
+        "ticketsSold": { "type": "number" },
+        "drawDateIso": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "drawDateDisplay": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "specs": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "operatorEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "serviceFeeEtb": { "type": "number" },
+        "permitNumber": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "inspectionLocation": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "requireFullSoldBeforeDraw": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "paused", "drawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "trim",
+        "category",
+        "image",
+        "marketValueEtb",
+        "ticketPriceEtb",
+        "totalTickets",
+        "ticketsSold",
+        "drawDateIso",
+        "drawDateDisplay",
+        "specs",
+        "location",
+        "operatorEmail",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TicketOrder": {
+      "title": "TicketOrder",
+      "description": "A verified user's ticket purchase record with per-ticket service fee calculation and Telebirr payment summary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lotteryId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "participantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "carName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "drawDateDisplay": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "ticketNumbers": { "type": "array" },
+        "ticketPriceEtb": { "type": "number" },
+        "serviceFeeEtb": { "type": "number" },
+        "totalPaidEtb": { "type": "number" },
+        "phoneNumber": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "telebirrRef": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "paymentChannel": { "type": "string", "enum": ["Telebirr", "CBE", "Cash / In-Person"] },
+        "agentCode": { "type": "string", "maxLength": 64 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "receiptSha256": { "type": "string", "maxLength": 128 },
+        "duplicateReceiptImage": { "type": "boolean" },
+        "purchasedAtMs": { "type": "number" },
+        "expiresAtIso": { "type": "string", "maxLength": 64 },
+        "approvedAt": { "type": "string", "maxLength": 64 },
+        "purchasedAt": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "Confirmed", "Draw Scheduled", "Winner", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "lotteryId",
+        "operatorEmail",
+        "participantName",
+        "carName",
+        "drawDateDisplay",
+        "ticketNumbers",
+        "ticketPriceEtb",
+        "serviceFeeEtb",
+        "totalPaidEtb",
+        "phoneNumber",
+        "telebirrRef",
+        "purchasedAt",
+        "status",
+        "createdAt"
+      ]
+    },
+    "RecentWinner": {
+      "title": "RecentWinner",
+      "description": "Publicly announced winner record with privacy-masked name and winning ticket reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "maskedName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "carWon": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ticketNumber": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "drawDate": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "prizeValueEtb": { "type": "number" },
+        "auditRef": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "maskedName",
+        "initials",
+        "city",
+        "carWon",
+        "ticketNumber",
+        "drawDate",
+        "prizeValueEtb",
+        "auditRef",
+        "createdAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable public draw verification record certified by independent observers.",
+      "type": "object",
+      "properties": {
+        "drawId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "drawDate": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "totalPool": { "type": "number" },
+        "winningTicket": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "verificationHash": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "observer": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "drawId",
+        "vehicle",
+        "drawDate",
+        "totalPool",
+        "winningTicket",
+        "verificationHash",
+        "observer",
+        "createdAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer inquiry submitted via the public contact form; readable only by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "phone", "email", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized superuser administrator role record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "label": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "grantedBy": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "label", "grantedBy", "createdAt"]
+    },
+    "CompanyOperator": {
+      "title": "CompanyOperator",
+      "description": "Authorized Company Lottery Operator role record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "grantedBy": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "grantedBy", "createdAt"]
+    },
+    "OperatorAuditLog": {
+      "title": "OperatorAuditLog",
+      "description": "Immutable operator/admin activity log for lottery governance, receipt approval/rejection, offline cash bookings, and draws.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "actorEmail": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "actorRole": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "lotteryId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "drawId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "actorEmail", "actorRole", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/lotteries/{lotteryId}": {
+      "schema": { "$ref": "#/entities/CarLottery" },
+      "description": "Active, paused, and completed luxury car raffles."
+    },
+    "/ticketOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/TicketOrder" },
+      "description": "Private user ticket purchase orders and Telebirr receipts."
+    },
+    "/winners/{winnerId}": {
+      "schema": { "$ref": "#/entities/RecentWinner" },
+      "description": "Privacy-masked public winner announcements."
+    },
+    "/auditLogs/{drawId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Cryptographic audit trail records for completed public draws."
+    },
+    "/operatorAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/OperatorAuditLog" },
+      "description": "Immutable staff action audit log readable by authorized operators and admins."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Support inquiries readable and manageable strictly by administrators."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Delegated superuser administrator role documents."
+    },
+    "/companies/{companyUid}": {
+      "schema": { "$ref": "#/entities/CompanyOperator" },
+      "description": "Authorized Company Operator (lottery assigned person) role documents."
+    }
+  }
+}

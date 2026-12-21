@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block page_title %}{{ t.landing.brandName }} — {{ t.portal.companyTitle if portal == 'company' else t.portal.adminTitle }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#090B0E] text-zinc-100 flex flex-col justify-center items-center px-4 py-12 relative">
+  <div class="h-[2px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600 fixed top-0 left-0 right-0" aria-hidden="true"></div>
+
+  <div class="absolute top-4 right-4">
+    <div
+      role="group"
+      aria-label="Language"
+      class="inline-flex items-center gap-0.5 rounded-lg border border-zinc-800 bg-[#12161E] p-0.5"
+    >
+      {{ icon('globe', 'h-3.5 w-3.5 text-emerald-400 ml-1.5 mr-0.5') }}
+      {% for opt in lang_options %}
+        {% set is_lang_active = opt.code == lang %}
+        <a
+          href="/portal/login?portal={{ portal }}&lang={{ opt.code }}"
+          aria-label="{{ opt.label }}"
+          aria-current="{{ 'true' if is_lang_active else 'false' }}"
+          class="rounded-md px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap {{ 'bg-emerald-600 text-white' if is_lang_active else 'text-zinc-300 hover:text-white' }}"
+        >
+          {{ opt.short }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="w-full max-w-md rounded-xl border border-zinc-800 bg-[#12161E] p-6 sm:p-8 shadow-2xl">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shrink-0">
+        <img src="/car%20logo.png" alt="{{ t.landing.brandName }}" class="h-9 w-9 object-cover rounded-md" />
+      </div>
+      <div>
+        <p class="text-xs font-medium text-emerald-400">{{ t.landing.brandName }}</p>
+        <h1 class="font-display text-xl font-bold text-white">
+          {{ t.portal.companyTitle if portal == 'company' else t.portal.adminTitle }}
+        </h1>
+      </div>
+    </div>
+
+    {% if portal == 'company' %}
+      <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+        {{ t.portal.opAuthSubtitle }}
+      </p>
+
+      {% if pending_msg %}
+      <div role="alert" class="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 flex items-start gap-2">
+        {{ icon('alert-triangle', 'h-4 w-4 text-amber-400 shrink-0 mt-0.5') }}
+        <span>{{ pending_msg }}</span>
+      </div>
+      {% endif %}
+
+      {% if success_msg %}
+      <div role="status" class="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200 flex items-start gap-2">
+        {{ icon('check-circle', 'h-4 w-4 text-emerald-400 shrink-0 mt-0.5') }}
+        <span>{{ success_msg }}</span>
+      </div>
+      {% endif %}
+
+      {% if error_msg %}
+      <div role="alert" class="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+        {{ error_msg }}
+      </div>
+      {% endif %}
+
+      <!-- Two Tab Toggle -->
+      <div class="grid grid-cols-2 gap-1 rounded-xl border border-zinc-800 bg-[#090B0E] p-1 mb-5">
+        <button
+          type="button"
+          id="btn-tab-login"
+          onclick="switchOperatorTab('login')"
+          class="rounded-lg px-3 py-2 text-xs font-semibold bg-emerald-600 text-white transition-colors cursor-pointer"
+        >
+          {{ t.portal.opLoginTab }}
+        </button>
+        <button
+          type="button"
+          id="btn-tab-register"
+          onclick="switchOperatorTab('register')"
+          class="rounded-lg px-3 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer"
+        >
+          {{ t.portal.opRegisterTab }}
+        </button>
+      </div>
+
+      <!-- Tab 1: Operator Login Form -->
+      <form id="form-op-login" method="post" action="/portal/login?lang={{ lang }}" class="space-y-4">
+        <input type="hidden" name="portal" value="company" />
+        <input type="hidden" name="action" value="login" />
+
+        <div>
+          <label for="op-login-id" class="block text-xs font-medium text-zinc-300 mb-1.5">
+            {{ t.portal.opLoginIdLabel }}
+          </label>
+          <input
+            id="op-login-id"
+            name="login_id"
+            type="text"
+            required
+            value="{{ login_id or '' }}"
+            placeholder="{{ t.portal.opLoginIdPlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="op-login-password" class="block text-xs font-medium text-zinc-300 mb-1.5">
+            {{ t.portal.opPasswordLabel }}
+          </label>
+          <input
+            id="op-login-password"
+            name="password"
+            type="password"
+            required
+            placeholder="{{ t.portal.opPasswordPlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
+        >
+          {{ t.portal.opSignInBtn }}
+        </button>
+      </form>
+
+      <!-- Tab 2: Register Company / Operator Form -->
+      <form id="form-op-register" method="post" action="/portal/register-operator?lang={{ lang }}" class="space-y-3.5 hidden">
+        <div>
+          <label for="op-reg-company" class="block text-xs font-medium text-zinc-300 mb-1">
+            {{ t.portal.opCompanyNameLabel }}
+          </label>
+          <input
+            id="op-reg-company"
+            name="company_name"
+            type="text"
+            required
+            placeholder="{{ t.portal.opCompanyNamePlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="op-reg-fullname" class="block text-xs font-medium text-zinc-300 mb-1">
+            {{ t.portal.opFullNameLabel }}
+          </label>
+          <input
+            id="op-reg-fullname"
+            name="full_name"
+            type="text"
+            required
+            placeholder="{{ t.portal.opFullNamePlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="op-reg-email" class="block text-xs font-medium text-zinc-300 mb-1">
+            {{ t.portal.opEmailLabel }}
+          </label>
+          <input
+            id="op-reg-email"
+            name="email"
+            type="email"
+            required
+            placeholder="{{ t.portal.opEmailPlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="op-reg-phone" class="block text-xs font-medium text-zinc-300 mb-1">
+            {{ t.portal.opPhoneLabel }}
+          </label>
+          <input
+            id="op-reg-phone"
+            name="phone_number"
+            type="tel"
+            required
+            value="+251 9"
+            placeholder="{{ t.portal.opPhonePlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2 font-mono-tabular text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="op-reg-permit" class="block text-xs font-medium text-zinc-300 mb-1">
+            {{ t.portal.opPermitLabel }}
+          </label>
+          <input
+            id="op-reg-permit"
+            name="permit_number"
+            type="text"
+            placeholder="{{ t.portal.opPermitPlaceholder }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
+        >
+          {{ t.portal.opRequestAccessBtn }}
+        </button>
+      </form>
+
+      <script>
+        function switchOperatorTab(tab) {
+          const btnLogin = document.getElementById('btn-tab-login');
+          const btnRegister = document.getElementById('btn-tab-register');
+          const formLogin = document.getElementById('form-op-login');
+          const formRegister = document.getElementById('form-op-register');
+          if (tab === 'login') {
+            btnLogin.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-emerald-600 text-white transition-colors cursor-pointer';
+            btnRegister.className = 'rounded-lg px-3 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer';
+            formLogin.classList.remove('hidden');
+            formRegister.classList.add('hidden');
+          } else {
+            btnLogin.className = 'rounded-lg px-3 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer';
+            btnRegister.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-emerald-600 text-white transition-colors cursor-pointer';
+            formLogin.classList.add('hidden');
+            formRegister.classList.remove('hidden');
+          }
+        }
+      </script>
+
+    {% else %}
+      <h2 class="text-base font-semibold text-white mb-2">{{ t.portal.signInHeading }}</h2>
+      <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+        {{ t.portal.adminSignInDesc }}
+      </p>
+
+      {% if error_msg %}
+      <div role="alert" class="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+        {{ error_msg }}
+      </div>
+      {% endif %}
+
+      <form method="post" action="/portal/login?lang={{ lang }}" class="space-y-4">
+        <input type="hidden" name="portal" value="{{ portal }}" />
+
+        <div>
+          <label for="portal-email" class="block text-xs font-medium text-zinc-300 mb-1.5">
+            {{ t.portal.emailLabel }}
+          </label>
+          <input
+            id="portal-email"
+            name="email"
+            type="email"
+            required
+            placeholder="{{ primary_admin_email }}"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="portal-passcode" class="block text-xs font-medium text-zinc-300 mb-1.5">
+            {{ t.portal.passcodeLabel }}
+          </label>
+          <input
+            id="portal-passcode"
+            name="passcode"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="w-full rounded-lg border border-zinc-700 bg-[#090B0E] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
+        >
+          {{ t.portal.signInBtn }}
+        </button>
+      </form>
+    {% endif %}
+
+    <a
+      href="/?lang={{ lang }}"
+      class="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-800 hover:border-zinc-600 px-4 py-2.5 text-xs font-medium text-zinc-300 transition-colors"
+    >
+      {{ icon('arrow-left', 'h-3.5 w-3.5') }}
+      <span>{{ t.portal.returnCustomer }}</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

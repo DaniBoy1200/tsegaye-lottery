@@ -1,0 +1,6 @@
+{
+  "name": "Ethio Car Lottery",
+  "description": "Transparent and legal online luxury car raffles in Ethiopia with Telebirr payments and publicly audited draws.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

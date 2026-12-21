@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block page_title %}{{ t.landing.rulesTitle }} — {{ t.landing.brandName }}{% endblock %}
+{% block page_description %}{{ t.landing.rulesDescription }}{% endblock %}
+{% block page_icon %}/car%20logo.png{% endblock %}
+{% block apple_touch_icon %}/car%20logo.png{% endblock %}
+
+{% block content %}
+{% set active_page = "rules" %}
+{% include "partials/landing_shell_start.html" %}
+    <main class="home-content home-subpage-content">
+      <section id="rules" class="home-detail-section" aria-labelledby="rules-title">
+        <div class="home-section-heading">
+          <p class="home-kicker">{{ t.landing.rulesNav }}</p>
+          <h1 id="rules-title">{{ t.landing.rulesTitle }}</h1>
+          <p>{{ t.landing.rulesDescription }}</p>
+        </div>
+        <ul class="home-rules-list">
+          <li>{{ t.landing.ruleOne }}</li>
+          <li>{{ t.landing.ruleTwo }}</li>
+          <li>{{ t.landing.ruleThree }}</li>
+        </ul>
+        <a class="home-primary-button home-subpage-action" href="/lotteries?lang={{ lang }}">{{ t.landing.pickNumber }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
+      </section>
+      {% include "partials/landing_footer.html" %}
+    </main>
+{% include "partials/landing_shell_end.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/home.js?v=1" defer></script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% from "partials/icons.html" import icon %}
+<footer class="bg-slate-100 dark:bg-[#090B0E] text-slate-600 dark:text-zinc-400">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-slate-200 dark:border-zinc-800">
+      <div class="md:col-span-5 space-y-3">
+        <span class="font-display text-xl font-bold text-slate-900 dark:text-white block">
+          {{ t.brand }}
+        </span>
+        <p class="text-sm leading-relaxed max-w-md">{{ t.footer.description }}</p>
+        <div class="flex items-center gap-3 pt-2">
+          <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Telegram channel" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            {{ icon('send', 'h-4 w-4') }}
+          </a>
+          <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Facebook page" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            {{ icon('facebook', 'h-4 w-4') }}
+          </a>
+          <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Instagram profile" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            {{ icon('instagram', 'h-4 w-4') }}
+          </a>
+          <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Share Yoni Car Ekub" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            {{ icon('share-2', 'h-4 w-4') }}
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-3 space-y-2.5 text-sm">
+        <p class="font-semibold text-slate-900 dark:text-white mb-3">{{ t.footer.platformCol }}</p>
+        <a href="/lotteries?section=how-it-works&lang={{ lang }}" class="block hover:text-slate-900 dark:hover:text-white transition-colors">{{ t.footer.about }}</a>
+        <a href="/lotteries?section=lotteries&lang={{ lang }}" class="block hover:text-slate-900 dark:hover:text-white transition-colors">{{ t.footer.activeLotteries }}</a>
+        <a href="/lotteries?section=winners&lang={{ lang }}" class="block hover:text-slate-900 dark:hover:text-white transition-colors">{{ t.footer.recentWinners }}</a>
+        <a href="/lotteries?section=faq&lang={{ lang }}" class="block hover:text-slate-900 dark:hover:text-white transition-colors">{{ t.footer.faq }}</a>
+      </div>
+
+      <div class="md:col-span-4 space-y-2.5 text-sm">
+        <p class="font-semibold text-slate-900 dark:text-white mb-3">{{ t.footer.legalCol }}</p>
+        <button type="button" data-open-policy="privacy" class="block text-left hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">{{ t.footer.privacy }}</button>
+        <button type="button" data-open-policy="terms" class="block text-left hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">{{ t.footer.terms }}</button>
+        <a href="/lotteries?section=rules&lang={{ lang }}" class="block hover:text-slate-900 dark:hover:text-white transition-colors">{{ t.footer.rules }}</a>
+      </div>
+    </div>
+
+    <div class="pt-8 space-y-4">
+      <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-4 text-xs leading-relaxed">
+        <strong class="text-slate-900 dark:text-white font-semibold">{{ t.footer.disclaimerTitle }}</strong>
+        {{ t.footer.disclaimerBody }}
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-500">
+        <span>{{ t.footer.copyright }}</span>
+        <span>{{ t.footer.auditedNote }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policy Modal -->
+  <div id="policy-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+        <h3 id="policy-modal-title" class="font-display text-lg font-bold text-slate-900 dark:text-white"></h3>
+        <button type="button" id="close-policy-modal" aria-label="Close legal dialog" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+      <div id="policy-modal-body" class="text-sm text-slate-600 dark:text-zinc-300 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+</footer>

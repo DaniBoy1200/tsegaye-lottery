@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{{ lang }}" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block page_title %}{{ t.brand }} — Transparent Luxury Car Raffles in Ethiopia{% endblock %}</title>
+    <meta name="description" content="{% block page_description %}Win your dream luxury car in Ethiopia for a small ticket price. Transparent, legally audited car raffles with secure Telebirr payments.{% endblock %}" />
+    <link rel="icon" href="{% block page_icon %}/car%20logo.png{% endblock %}" />
+    <link rel="apple-touch-icon" href="{% block apple_touch_icon %}/car%20logo.png{% endblock %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+      (function () {
+        var savedTheme = localStorage.getItem('ethio_car_lottery_theme');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://esm.sh/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://esm.sh/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/static/css/styles.css?v=5" />
+    <link rel="stylesheet" href="/static/css/home.css?v=6" />
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-[#090B0E] dark:text-zinc-100 antialiased selection:bg-emerald-600 selection:text-white">
+    {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
