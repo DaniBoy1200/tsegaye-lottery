@@ -62,8 +62,6 @@ import {
   handleFirestoreError,
 } from './lib/firebase';
 import { Navbar } from './components/Navbar';
-import { HeroSection } from './components/HeroSection';
-import { StatsStrip } from './components/StatsStrip';
 import {
   ActiveLotteries,
   isCustomerVisibleLottery,
@@ -188,7 +186,6 @@ export default function App() {
 
   // Backend / local state for orders, lotteries, winners, audit logs, and +251 SMS receipts
   const [localLotteries, setLocalLotteries] = useState<CarLottery[]>(ACTIVE_LOTTERIES);
-  const [registeredMembersCount, setRegisteredMembersCount] = useState(0);
   const [localTickets, setLocalTickets] =
     useState<PurchasedTicketRecord[]>(INITIAL_USER_TICKETS);
   const [localWinners, setLocalWinners] = useState<RecentWinner[]>(RECENT_WINNERS);
@@ -279,7 +276,6 @@ export default function App() {
         drawResults?: DrawRoundResultRecord[];
         latestDraw?: OfficialLiveDrawState | null;
         verifiedParticipants?: VerifiedParticipantEntry[];
-        registeredMembersCount?: number;
       };
       if (Array.isArray(data.lotteries)) {
         setLocalLotteries(data.lotteries);
@@ -304,12 +300,6 @@ export default function App() {
       }
       if (Array.isArray(data.verifiedParticipants)) {
         setVerifiedParticipants(data.verifiedParticipants);
-      }
-      if (
-        typeof data.registeredMembersCount === 'number' &&
-        Number.isFinite(data.registeredMembersCount)
-      ) {
-        setRegisteredMembersCount(data.registeredMembersCount);
       }
       if ('latestDraw' in data) {
         setLatestDraw(data.latestDraw ?? null);
@@ -592,11 +582,6 @@ export default function App() {
     () => effectiveLotteries.filter(isCustomerVisibleLottery),
     [effectiveLotteries]
   );
-  const startingTicketPriceEtb =
-    publicVisibleLotteries.length > 0
-      ? Math.min(...publicVisibleLotteries.map((lottery) => lottery.ticketPriceEtb))
-      : 2100;
-
   const effectiveWinners = useMemo(() => {
     if (remoteWinners && remoteWinners.length > 0) return remoteWinners;
     return localWinners;
@@ -1364,19 +1349,6 @@ export default function App() {
         </main>
       ) : (
         <main className="flex-1">
-          <HeroSection
-            lang={lang}
-            startingTicketPriceEtb={startingTicketPriceEtb}
-            onJoinNow={() => handleOpenCheckout(publicVisibleLotteries[0])}
-            onViewLotteries={() => scrollToSection('lotteries')}
-          />
-
-          <StatsStrip
-            lang={lang}
-            activeCount={publicVisibleLotteries.length}
-            registeredMembersCount={registeredMembersCount}
-          />
-
           <ActiveLotteries
             lang={lang}
             lotteries={publicVisibleLotteries}
@@ -1386,41 +1358,6 @@ export default function App() {
             isDark={isDark}
             onToggleTheme={() => setIsDark((prev) => !prev)}
           />
-
-          <HowItWorks lang={lang} />
-
-          <TransparentRules lang={lang} auditLogs={effectiveAuditLogs} />
-
-          <RecentWinners
-            lang={lang}
-            winners={effectiveWinners}
-            orders={effectiveUserTickets}
-            prizes={prizes}
-            drawResults={drawResults}
-            officialDraw={latestDraw}
-            verifiedParticipants={verifiedParticipants}
-          />
-
-          {customerSessionState.authenticated && customerSessionState.customer && (
-            <UserDashboard
-              lang={lang}
-              smsReceipts={smsReceipts}
-              lotteries={publicVisibleLotteries}
-              savedIds={savedIds}
-              customerSession={customerSessionState.customer}
-              customerTickets={customerSessionState}
-              onOpenAuth={handleOpenCustomerAuth}
-              onLogout={handleCustomerLogout}
-              onJoinRaffle={(lottery) => handleOpenCheckout(lottery)}
-              onToggleSave={handleToggleSave}
-              onOpenTelebirrCheckout={handleOpenTelebirrCheckout}
-              onMarkMessageRead={handleMarkCustomerMessageRead}
-            />
-          )}
-
-          <FaqSection lang={lang} />
-
-          <ContactSection lang={lang} />
         </main>
       )}
 

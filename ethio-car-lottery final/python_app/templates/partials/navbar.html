@@ -29,12 +29,6 @@
     </div>
 
     <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-zinc-300">
-      <a
-        href="/?lang={{ lang }}"
-        class="transition-colors whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-slate-900 dark:hover:text-white hover:border-emerald-500"
-      >
-        {{ t.nav.home }}
-      </a>
       {% set nav_links = [
         ('lotteries', t.nav.lotteries),
         ('how-it-works', t.nav.howItWorks),
@@ -157,12 +151,6 @@
         <span>{{ t.nav.backBtn }}</span>
       </a>
     {% endif %}
-    <a
-      href="/?lang={{ lang }}"
-      class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70"
-    >
-      {{ t.nav.home }}
-    </a>
     {% for sec_id, sec_label in nav_links %}
       <a
         href="/lotteries?section={{ sec_id }}&lang={{ lang }}"

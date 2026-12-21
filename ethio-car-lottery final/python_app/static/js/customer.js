@@ -963,7 +963,7 @@
   }
 
   function getMaxAllowedQty(lottery) {
-    return Math.max(1, Math.min(10, getLotteryRemainingSlots(lottery)));
+    return Math.max(1, getLotteryRemainingSlots(lottery));
   }
 
   function computeGridSoldTicketNumbers(lottery, realPaidSet, pendingSet) {
@@ -1113,10 +1113,6 @@
     }
     if (checkoutState.selectedTickets.length >= checkoutState.targetQty) {
       showCheckoutError('You selected the requested number of tickets. Increase quantity to add another.');
-      return;
-    }
-    if (checkoutState.selectedTickets.length >= 10) {
-      showCheckoutError(co.maxOrderErr || 'Maximum 10 tickets per order.');
       return;
     }
     var remaining = getLotteryRemainingSlots(checkoutState.lottery);

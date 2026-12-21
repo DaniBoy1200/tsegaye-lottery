@@ -124,6 +124,27 @@ class TicketRangeTests(unittest.TestCase):
         self.assertEqual(created["status"], "active")
         self.assertTrue(main._is_customer_visible_lottery(created))
 
+    def test_order_payloads_accept_more_than_ten_tickets(self):
+        import main
+
+        payload = main.OrderCreatePayload(
+            lotteryId="lottery-1",
+            participantName="Example User",
+            phoneNumber="+251911234567",
+            ticketNumbers=[format_ticket_number3(i) for i in range(1, 12)],
+        )
+
+        self.assertEqual(len(payload.ticketNumbers), 11)
+
+        offline_payload = main.OfflineCashBookingPayload(
+            lotteryId="lottery-1",
+            participantName="Example User",
+            phoneNumber="+251911234567",
+            ticketNumbers=[format_ticket_number3(i) for i in range(1, 12)],
+        )
+
+        self.assertEqual(len(offline_payload.ticketNumbers), 11)
+
 
 if __name__ == "__main__":
     unittest.main()

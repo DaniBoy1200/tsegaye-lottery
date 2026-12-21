@@ -454,7 +454,7 @@ TRANSLATIONS: dict[str, dict] = {
                     "id": "faq-3",
                     "question": "Can I buy multiple tickets?",
                     "answer": (
-                        "Yes. Verified members can purchase up to 10 tickets per transaction and enter multiple "
+                        "Yes. Verified members can select as many available tickets as they want in one order or across multiple pending orders, and enter multiple "
                         "active vehicle draws. A 0 ETB platform service fee applies to each ticket purchased "
                         "(for example, 2 tickets = 100 ETB and 5 tickets = 20 ETB in service fees)."
                     ),
@@ -575,7 +575,7 @@ TRANSLATIONS: dict[str, dict] = {
             "digitLabel": "Digit",
             "activeSlotHint": "Pick available tickets or click Quick Pick",
             "capHint": "Participants",
-            "combinationsHint": "Grid Pool · Max 10 tickets/order",
+            "combinationsHint": "Grid Pool · Select any available tickets",
             "legendAvailable": "Available",
             "legendSelected": "Selected",
             "legendPending": "Pending",
@@ -604,7 +604,7 @@ TRANSLATIONS: dict[str, dict] = {
             "duplicateOrderErr": "That ticket is already in your reserved list.",
             "alreadyTakenErr": "This ticket is already sold or pending payment. Please choose another.",
             "capReachedErr": "Maximum participant capacity (2,000) reached for this lottery.",
-            "maxOrderErr": "Maximum 10 ticket combinations per transaction.",
+            "maxOrderErr": "No per-order ticket limit.",
             "availableBadge": "Available — ready to select",
             "takenBadge": "Already sold — choose another ticket",
             "invalidBadge": "Select at least 1 available ticket",
@@ -1664,7 +1664,7 @@ TRANSLATIONS: dict[str, dict] = {
             "duplicateOrderErr": "ይህ ትኬት አስቀድሞ በዝርዝርዎ ውስጥ አለ።",
             "alreadyTakenErr": "ይህ ትኬት አስቀድሞ ተሸጧል ወይም በመጠባበቅ ላይ ነው። እባክዎ ሌላ ይምረጡ።",
             "capReachedErr": "የዚህ ዕጣ ከፍተኛው የተሳታፊዎች ገደብ (2,000) ሞልቷል።",
-            "maxOrderErr": "በአንድ ግብይት ከፍተኛው 10 ትኬቶች ብቻ ነው።",
+            "maxOrderErr": "ለአንድ ግብይት የትኬት ገደብ የለም።",
             "availableBadge": "ክፍት ነው — ለመምረጥ ዝግጁ",
             "takenBadge": "አስቀድሞ ተሸጧል — ሌላ ትኬት ይምረጡ",
             "invalidBadge": "ቢያንስ 1 ክፍት ትኬት ይምረጡ",
@@ -2712,7 +2712,7 @@ TRANSLATIONS: dict[str, dict] = {
             "duplicateOrderErr": "Tikeetiin kun duraan tarree tikeetii keessan qabame keessa jira.",
             "alreadyTakenErr": "Tikeetiin kun gurgurameera ykn kaffaltii eegaa jira. Maaloo kan biraa filadhaa.",
             "capReachedErr": "Baay’inni hirmaattotaa ol’aanaan (2,000) carraa kanaaf guutameera.",
-            "maxOrderErr": "Ajaja tokkoof tikeetii 10 qofaatu hayyamama.",
+            "maxOrderErr": "Daangaan tikeetii ajaja tokkoof hin jiru.",
             "availableBadge": "Duwwaa dha — filachuuf qophii",
             "takenBadge": "Duraan gurgurameera — kan biraa filadhaa",
             "invalidBadge": "Yoo xiqqaate tikeetii duwwaa 1 filadhaa",

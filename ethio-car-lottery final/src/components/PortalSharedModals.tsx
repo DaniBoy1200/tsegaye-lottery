@@ -255,10 +255,6 @@ export const OfflineCashBookingModal: React.FC<OfflineCashBookingModalProps> = (
       setSelectedNumbers((prev) => prev.filter((item) => item !== num));
       return;
     }
-    if (selectedNumbers.length >= 10) {
-      setErrorMsg(ct.maxOrderErr);
-      return;
-    }
     setSelectedNumbers((prev) => [...prev, num]);
   };
 

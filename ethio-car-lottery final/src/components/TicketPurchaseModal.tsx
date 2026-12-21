@@ -439,7 +439,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
     0,
     effectiveParticipantCap - effectiveLottery.ticketsSold
   );
-  const maxAllowedQty = Math.max(1, Math.min(10, remainingParticipantSlots));
+  const maxAllowedQty = Math.max(1, remainingParticipantSlots);
   const qty = selectedTickets.length;
   const subtotal = qty * effectiveLottery.ticketPriceEtb;
   const perTicketFee = getLotteryServiceFee(effectiveLottery);
@@ -537,10 +537,6 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
     setErrorMsg('');
     if (selectedTickets.includes(item.combination)) {
       setSelectedTickets((prev) => prev.filter((c) => c !== item.combination));
-      return;
-    }
-    if (selectedTickets.length >= 10) {
-      setErrorMsg(t.maxOrderErr);
       return;
     }
     if (selectedTickets.length + 1 > remainingParticipantSlots) {

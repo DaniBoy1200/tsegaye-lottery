@@ -1921,11 +1921,8 @@
             var idx = offlineSelectedTickets.indexOf(ticketCode);
             if (idx !== -1) {
               offlineSelectedTickets.splice(idx, 1);
-            } else if (offlineSelectedTickets.length < 10) {
-              offlineSelectedTickets.push(ticketCode);
             } else {
-              showOfflineError('Maximum 10 tickets per walk-in booking.');
-              return;
+              offlineSelectedTickets.push(ticketCode);
             }
             showOfflineError('');
             renderOfflineTicketPicker();
