@@ -28,7 +28,6 @@ python_app/
     └── partials/
         ├── icons.html           # SVG icon macros
         ├── navbar.html          # Customer navbar (same-tab section links, top-left Back button + EN/አማ toggle)
-        └── footer.html          # Footer, Privacy/Terms legal modal & responsible participation disclaimer
 ```
 
 ## Exact Commands to Run Locally in VS Code

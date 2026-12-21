@@ -1577,20 +1577,6 @@
     {% endif %}
   </main>
 
-  {% include "partials/footer.html" %}
-  {% if not active_section %}
-  <footer class="desktop-footer-strip">
-    <a href="/?lang={{ lang }}" class="desktop-footer-brand" aria-label="{{ t.brand }}"><img src="/static/images/yoni-car-raffle-logo.png" alt="" /></a>
-    <span class="desktop-footer-slogan">DREAM <i>·</i> PLAY <i>·</i> WIN</span>
-    <div class="desktop-footer-actions">
-      <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Telegram channel">{{ icon('send', 'h-4 w-4') }}</a>
-      <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Facebook page">{{ icon('facebook', 'h-4 w-4') }}</a>
-      <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Instagram profile">{{ icon('instagram', 'h-4 w-4') }}</a>
-      <a href="/lotteries?section=contact&lang={{ lang }}" aria-label="Share Yoni Car Ekub">{{ icon('share-2', 'h-4 w-4') }}</a>
-    </div>
-  </footer>
-  {% endif %}
-
   {# 3-Step Complete Your Purchase Checkout Modal #}
   <div id="referral-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="referral-modal-title">
     <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#11151B]">
@@ -2119,8 +2105,7 @@
     "portal": t.portal,
     "liveDraw": t.liveDraw,
     "winners": t.winners,
-    "lotteryPage": t.lotteryPage,
-    "footer": t.footer
+    "lotteryPage": t.lotteryPage
   }
 }|tojson }}
 </script>

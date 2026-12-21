@@ -955,8 +955,7 @@ html[lang="am"] .customer-hero p {
   }
 }
 
-.desktop-lottery-experience,
-.desktop-footer-strip {
+.desktop-lottery-experience {
   display: none;
 }
 
@@ -1772,63 +1771,6 @@ html[lang="am"] .customer-hero p {
     line-height: 1.55;
   }
 
-  .desktop-footer-strip {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem clamp(1.5rem, 3.5vw, 3.75rem);
-    border-top: 1px solid #222825;
-    background: #080a09;
-  }
-
-  .customer-home > footer:not(.desktop-footer-strip) {
-    display: none;
-  }
-
-  .desktop-footer-brand img {
-    display: block;
-    width: auto;
-    height: 2.2rem;
-    max-width: 10rem;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .desktop-footer-slogan {
-    color: #d3d9d4;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.22em;
-    text-align: center;
-  }
-
-  .desktop-footer-slogan i {
-    color: #f5b014;
-    font-style: normal;
-  }
-
-  .desktop-footer-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.55rem;
-  }
-
-  .desktop-footer-actions a {
-    display: grid;
-    width: 2.2rem;
-    height: 2.2rem;
-    place-items: center;
-    border: 1px solid #303832;
-    border-radius: 50%;
-    color: #aeb8b1;
-    transition: color 150ms ease, border-color 150ms ease;
-  }
-
-  .desktop-footer-actions a:hover {
-    border-color: #10b981;
-    color: #34d399;
-  }
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {

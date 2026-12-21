@@ -231,48 +231,6 @@
     });
   }
 
-  // Policy Modal (Privacy / Terms)
-  var policyModal = document.getElementById('policy-modal');
-  var policyTitle = document.getElementById('policy-modal-title');
-  var policyBody = document.getElementById('policy-modal-body');
-  var closePolicyBtn = document.getElementById('close-policy-modal');
-
-  document.querySelectorAll('[data-open-policy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      if (!policyModal || !policyTitle || !policyBody) return;
-      var kind = btn.getAttribute('data-open-policy');
-      var ft = t.footer || {};
-      var paragraphs = kind === 'privacy'
-        ? (Array.isArray(ft.privacyParagraphs) ? ft.privacyParagraphs : [
-            'Yoni Car Ekub collects only the mobile number and identity details required to verify ticket ownership, send SMS draw notifications, and complete legal vehicle title transfers.',
-            'Published winner announcements mask full names (e.g., A***** M.) to protect personal privacy while displaying the winning city and ticket number for public auditability.'
-          ])
-        : (Array.isArray(ft.termsParagraphs) ? ft.termsParagraphs : [
-            'Participants must be 18+ and hold a verified Ethiopian mobile number (+251) with an active Telebirr account.',
-            'Once confirmed via Telebirr, ticket numbers are locked into the public draw ledger and cannot be refunded or transferred. Winners must present matching government-issued ID within 30 days of draw date.'
-          ]);
-      policyTitle.textContent = kind === 'privacy' ? (ft.privacy || 'Privacy Policy') : (ft.terms || 'Terms & Conditions');
-      while (policyBody.firstChild) {
-        policyBody.removeChild(policyBody.firstChild);
-      }
-      paragraphs.forEach(function (text) {
-        var pEl = document.createElement('p');
-        pEl.textContent = String(text || '');
-        policyBody.appendChild(pEl);
-      });
-      policyModal.classList.remove('hidden');
-    });
-  });
-
-  if (closePolicyBtn && policyModal) {
-    closePolicyBtn.addEventListener('click', function () {
-      policyModal.classList.add('hidden');
-    });
-    policyModal.addEventListener('click', function (e) {
-      if (e.target === policyModal) policyModal.classList.add('hidden');
-    });
-  }
-
   // Smooth Scroll triggers
   document.querySelectorAll('[data-scroll-to]').forEach(function (btn) {
     btn.addEventListener('click', function () {

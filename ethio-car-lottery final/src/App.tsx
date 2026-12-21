@@ -72,7 +72,6 @@ import { RecentWinners } from './components/RecentWinners';
 import { UserDashboard } from './components/UserDashboard';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
 import { TicketPurchaseModal } from './components/TicketPurchaseModal';
 import { AuthModalTab, CustomerAuthModal } from './components/CustomerAuthModal';
 import { TelebirrCheckoutView } from './components/TelebirrCheckoutView';
@@ -1360,8 +1359,6 @@ export default function App() {
           />
         </main>
       )}
-
-      <Footer lang={lang} onSelectSection={handleSelectSection} />
 
       <CustomerAuthModal
         lang={lang}

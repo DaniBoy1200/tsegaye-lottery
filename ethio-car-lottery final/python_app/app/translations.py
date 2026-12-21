@@ -502,37 +502,6 @@ TRANSLATIONS: dict[str, dict] = {
             "validationErr": "Please complete all required fields (name, valid phone, email, and message).",
             "emailErr": "Please enter a valid email address.",
         },
-        "footer": {
-            "description": (
-                "Ethiopia’s transparent digital vehicle raffle platform. Every draw is conducted publicly "
-                "in Addis Ababa under independent audit supervision with secure Telebirr checkout."
-            ),
-            "platformCol": "Platform",
-            "about": "About & How It Works",
-            "activeLotteries": "Active Car Lotteries",
-            "recentWinners": "Recent Winners",
-            "faq": "FAQ",
-            "legalCol": "Legal & Compliance",
-            "privacy": "Privacy Policy",
-            "terms": "Terms & Conditions",
-            "rules": "Transparent Draw Rules",
-            "disclaimerTitle": "Responsible Participation Disclaimer:",
-            "disclaimerBody": (
-                "Participation in Yoni Car Ekub is restricted strictly to adults aged 18 years and older "
-                "residing in Ethiopia. Please participate responsibly and never spend more than you can "
-                "comfortably afford. Each ticket provides an equal, random chance in the designated vehicle draw."
-            ),
-            "copyright": "© 2026 Yoni Car Ekub. Addis Ababa, Ethiopia.",
-            "auditedNote": "All draws audited and publicly verifiable.",
-            "privacyParagraphs": [
-                "Yoni Car Ekub collects only the mobile number and identity details required to verify ticket ownership, send SMS draw notifications, and complete legal vehicle title transfers.",
-                "Published winner announcements mask full names (e.g., A***** M.) to protect personal privacy while displaying the winning city and ticket number for public auditability.",
-            ],
-            "termsParagraphs": [
-                "Participants must be 18+ and hold a verified Ethiopian mobile number (+251) with an active Telebirr account. A 0 ETB platform service fee applies per ticket purchased (e.g., 5 tickets = 20 ETB service fee).",
-                "Once confirmed via Telebirr, ticket numbers are locked into the public draw ledger and cannot be refunded or transferred. Winners must present matching government-issued ID within 30 days of draw date.",
-            ],
-        },
         "checkout": {
             "title": "Ticket Purchase Checkout",
             "perTicket": "per ticket",
@@ -1572,30 +1541,6 @@ TRANSLATIONS: dict[str, dict] = {
             "validationErr": "እባክዎ ሁሉንም አስፈላጊ መረጃዎች በትክክል ይሙሉ።",
             "emailErr": "እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
         },
-        "footer": {
-            "description": "የኢትዮጵያ ግልጽ የዲጂታል መኪና ዕጣ መድረክ። እያንዳንዱ ዕጣ አዲስ አበባ ውስጥ በገለልተኛ ኦዲተሮች ቁጥጥር እና በቴሌብር ክፍያ ይከናወናል።",
-            "platformCol": "መድረክ",
-            "about": "ስለ እኛ እና አሰራር",
-            "activeLotteries": "ንቁ የመኪና ዕጣዎች",
-            "recentWinners": "የቅርብ ጊዜ አሸናፊዎች",
-            "faq": "ተደጋጋሚ ጥያቄዎች",
-            "legalCol": "ሕጋዊ መረጃ",
-            "privacy": "የግላዊነት ፖሊሲ",
-            "terms": "ውሎች እና ሁኔታዎች",
-            "rules": "ግልጽ የዕጣ ሕጎች",
-            "disclaimerTitle": "ኃላፊነት የተሞላበት ተሳትፎ ማሳሰቢያ:",
-            "disclaimerBody": "በዮኒ መኪና ዕቁብ መሳተፍ በኢትዮጵያ ለሚኖሩ ዕድሜያቸው 18 ዓመት እና ከዚያ በላይ ለሆኑ አዋቂዎች ብቻ የተፈቀደ ነው። እባክዎ በኃላፊነት ይሳተፉ።",
-            "copyright": "© 2026 ዮኒ መኪና ዕቁብ። አዲስ አበባ፣ ኢትዮጵያ።",
-            "auditedNote": "ሁሉም ዕጣዎች ኦዲት የተደረጉ እና በይፋ የሚረጋገጡ ናቸው።",
-            "privacyParagraphs": [
-                "ዮኒ መኪና ዕቁብ የትኬት ባለቤትነትን ለማረጋገጥ፣ የSMS ማሳወቂያዎችን ለመላክ እና ሕጋዊ የመኪና ባለቤትነት ዝውውር ለመፈጸም የሚያስፈልጉትን ስልክ እና መታወቂያ ብቻ ይሰበስባል።",
-                "በይፋ የሚታወጁ የአሸናፊዎች ስሞች የግል ምስጢራዊነትን ለመጠበቅ በከፊል ይሸፈናሉ (ምሳሌ A***** M.)።",
-            ],
-            "termsParagraphs": [
-                "ተሳታፊዎች ዕድሜያቸው 18+ እና ንቁ የቴሌብር መለያ ያላቸው መሆን አለባቸው። ለእያንዳንዱ ትኬት 0 ብር የመድረክ አገልግሎት ክፍያ ይታሰባል (ለምሳሌ ለ5 ትኬቶች = 20 ብር)።",
-                "በቴሌብር ከተረጋገጠ በኋላ ትኬቶች ወደ ዕጣ መዝገብ ይገባሉ እና አሸናፊዎች በ30 ቀናት ውስጥ መታወቂያ ማቅረብ አለባቸው።",
-            ],
-        },
         "checkout": {
             "title": "የትኬት ግዢ ማጠናቀቂያ",
             "perTicket": "በአንድ ትኬት",
@@ -2619,30 +2564,6 @@ TRANSLATIONS: dict[str, dict] = {
             "sendAnother": "Ergaa Biraa Ergi",
             "validationErr": "Maaloo bakkeewwan barbaachisan hunda sirriitti guutaa.",
             "emailErr": "Maaloo teessoo iimeelii sirrii galchaa.",
-        },
-        "footer": {
-            "description": "Waltajjii carraa konkolaataa dijitaalaa ifaa Itoophiyaa. Carraan hundi Finfinneetti to’annoo odiitii walabaatiin kaffaltii Telebirr’n geggeeffama.",
-            "platformCol": "Waltajjii",
-            "about": "Waa’ee Keenya fi Hojimaata",
-            "activeLotteries": "Carraawwan Jiran",
-            "recentWinners": "Mo’attoota Dhihoo",
-            "faq": "Gaaffilee Baramoo",
-            "legalCol": "Seera fi Hordoffii",
-            "privacy": "Imaammata Icciitii",
-            "terms": "Haalawwanii fi Seera",
-            "rules": "Seera Carraa Ifaa",
-            "disclaimerTitle": "Akeekkachiisa Hirmaannaa Itti Gaafatamummaa Qabuu:",
-            "disclaimerBody": "Hirmaannaan Yoni Car Ekub namoota ga’eessota waggaa 18 fi isaa ol Itoophiyaa keessa jiraatan qofaaf hayyamama. Maaloo itti gaafatamummaadhaan hirmaadhaa.",
-            "copyright": "© 2026 Yoni Car Ekub. Finfinnee, Itoophiyaa.",
-            "auditedNote": "Carraan hundi odiitii ta’ee ifaan mirkanaa’a.",
-            "privacyParagraphs": [
-                "Yoni Car Ekub abbummaa tikeetii mirkaneessuuf, beeksisa SMS erguu fi dabarsa abbummaa konkolaataa seera-qabeessa raawwachuuf lakkoofsa bilbilaa fi odeeffannoo eenyummaa qofa sassaaba.",
-                "Beeksisa mo’attootaa keessatti icciitii eeguuf maqaan guutuun gartokkoon ni haguugama (fkn. A***** M.), magaalaa fi lakkoofsi tikeetii garuu ifatti mul’atu.",
-            ],
-            "termsParagraphs": [
-                "Hirmaattonni waggaa 18+ fi lakkoofsa bilbilaa Itoophiyaa (+251) herrega Telebirr hojjetu qabaachuu qabu. Tikeetii tokkoof kaffaltiin tajaajilaa 0 ETB ni shallagama (fkn. tikeetii 5 = 20 ETB).",
-                "Erga Telebirr’n mirkanaa’ee booda lakkoofsonni tikeetii galmee uummataatti hidhamu; mo’attoonni guyyaa 30 keessatti waraqaa eenyummaa dhiyeessuu qabu.",
-            ],
         },
         "checkout": {
             "title": "Xumura Bittaa Tikeetii",
