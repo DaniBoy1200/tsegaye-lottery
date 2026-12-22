@@ -239,6 +239,27 @@
         window.location.assign('/?lang=' + encodeURIComponent(lang));
       }
     });
+
+    var dashboardTicketCards = Array.prototype.slice.call(document.querySelectorAll('[data-dashboard-ticket-card]'));
+    var pendingCountEl = document.getElementById('dashboard-pending-count');
+    var soldCountEl = document.getElementById('dashboard-sold-count');
+    var dashboardPendingCount = dashboardTicketCards.filter(function (card) { return card.getAttribute('data-ticket-status') === 'pending'; }).length;
+    var dashboardSoldCount = dashboardTicketCards.filter(function (card) { return card.getAttribute('data-ticket-status') === 'sold'; }).length;
+    if (pendingCountEl) pendingCountEl.textContent = String(dashboardPendingCount);
+    if (soldCountEl) soldCountEl.textContent = String(dashboardSoldCount);
+    document.querySelectorAll('[data-dashboard-ticket-filter]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var filter = button.getAttribute('data-dashboard-ticket-filter') || 'all';
+        document.querySelectorAll('[data-dashboard-ticket-filter]').forEach(function (b) {
+          b.classList.toggle('bg-emerald-600', b === button);
+          b.classList.toggle('text-white', b === button);
+        });
+        dashboardTicketCards.forEach(function (card) {
+          var status = card.getAttribute('data-ticket-status');
+          card.classList.toggle('hidden', filter !== 'all' && status !== filter);
+        });
+      });
+    });
   });
 
   // Smooth Scroll triggers

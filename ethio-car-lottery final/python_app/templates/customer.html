@@ -253,6 +253,75 @@
             <p class="desktop-card-note">{{ t.lotteryPage.noWinners }}</p>
             {% endif %}
           </article>
+          <article class="rounded-2xl border border-slate-200 p-5 dark:border-zinc-800">
+            <h3 class="font-display text-lg font-bold">{{ 'ማሳወቂያዎች እና መልዕክቶች' if lang == 'am' else ('Beeksisa fi Ergaawwan' if lang == 'om' else 'Notifications & Messages') }}</h3>
+            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{% if lang == 'am' %}ከሎተሪ ቡድኑ የክፍያ ማሻሻያዎች እና ማስታወቂያዎች።{% elif lang == 'om' %}Odeeffannoo kaffaltii fi beeksisa garee carraa.{% else %}Payment updates and announcements from the lottery team.{% endif %}</p>
+            <div id="cust-messages-empty" class="mt-4 text-sm text-slate-500 dark:text-zinc-400">{{ 'እስካሁን ማሳወቂያ የለም — የክፍያ ማሻሻያዎች እና ማስታወቂያዎች እዚህ ይታያሉ።' if lang == 'am' else ('Beeksisonni hin jiran — Odeeffannoo kaffaltii fi beeksisotni asitti mul’atu.' if lang == 'om' else 'No notifications yet — Payment updates and announcements appear here.') }}</div>
+            <div id="cust-messages-list" class="mt-3 space-y-2.5"></div>
+          </article>
+
+          <article class="rounded-2xl border border-slate-200 p-5 dark:border-zinc-800">
+            <h3 class="font-display text-lg font-bold">{{ 'Members & Ticket History' if lang == 'en' else ('የአባላት እና የትኬት ታሪክ' if lang == 'am' else 'Miseensota & Seenaa Tikeetii') }}</h3>
+            <p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">{% if lang == 'am' %}በአሁን እና ቀዳሚ የመኪና ዕጣ የተረጋገጡ ተከፋዮችን ይፈልጉ።{% elif lang == 'om' %}Qabiyyee tikeetii mirkanaa’e carraa ammaa fi darbee keessa barbaadi.{% else %}Browse confirmed ticket holders by current and previous car round.{% endif %}</p>
+            <input type="search" id="dashboard-member-search" placeholder="{% if lang == 'am' %}በስም፣ በትኬት ቁጥር ወይም በአገር ይፈልጉ...{% elif lang == 'om' %}Maqaa, lakkoofsa tikeetii ykn biyyaan barbaadi...{% else %}Search members by name, ticket number, or country...{% endif %}" class="mt-3 w-full max-w-xl rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-[#11151B]" />
+            {% if members_by_lottery %}
+            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {% for round in members_by_lottery %}
+              <button type="button" data-open-member-directory="{{ round.lotteryId }}" class="overflow-hidden rounded-xl border border-slate-200 text-left dark:border-zinc-800">
+                {% if round.image %}<img src="{{ round.image }}" alt="{{ round.vehicleName }}" class="h-36 w-full object-cover" />{% endif %}
+                <div class="p-3"><span class="text-[10px] font-bold text-emerald-600">{{ round.status }}</span><p class="mt-1 font-semibold">{{ round.vehicleName }}</p><p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">{{ round.ticketCount }} participating tickets · {{ round.memberCount }} members</p></div>
+              </button>
+              {% endfor %}
+            </div>
+            {% for round in members_by_lottery %}
+            <div data-member-directory-modal="{{ round.lotteryId }}" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
+              <div class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#11151B]">
+                <div class="mb-4 flex items-center justify-between"><div><h4 class="font-display text-lg font-bold">{{ round.vehicleName }}</h4><p class="text-xs text-slate-500 dark:text-zinc-400">{{ round.status }} · {{ round.ticketCount }} participating tickets</p></div><button type="button" data-close-member-directory="{{ round.lotteryId }}" class="rounded-lg p-2">×</button></div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {% for member in round.members %}
+                  <div class="rounded-xl border border-slate-200 p-4 dark:border-zinc-800"><p class="text-sm font-bold">{{ member.fullName }}</p><p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">{{ member.maskedPhone }}</p><div class="mt-2 flex flex-wrap gap-1.5">{% for ticket in member.tickets %}<span data-status="{{ 'sold' if ticket.status == 'Confirmed' else 'available' }}" class="rounded border px-2 py-1 font-mono text-xs font-bold">{{ ticket.number }}</span>{% endfor %}</div></div>
+                  {% else %}
+                  <p class="text-sm text-slate-500 dark:text-zinc-400">{{ 'እስካሁን የተረጋገጡ ተከፋዮች የሉም።' if lang == 'am' else ('Miseensonni mirkanaa’an hin jiran.' if lang == 'om' else 'No confirmed ticket holders yet.') }}</p>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+          </article>
+
+          {% set active_confirmed_count = namespace(val=0) %}
+          {% set paid_total = namespace(val=0) %}
+          {% for rec in orders %}
+            {% if rec.status in ['PAID', 'Confirmed', 'Draw Scheduled', 'Winner'] %}
+              {% set active_confirmed_count.val = active_confirmed_count.val + (rec.ticketNumbers|length) %}
+              {% set paid_total.val = paid_total.val + rec.totalPaidEtb %}
+            {% endif %}
+          {% endfor %}
+          <article class="overflow-hidden rounded-2xl border border-slate-200 dark:border-zinc-800">
+            <div class="grid grid-cols-1 gap-4 border-b border-slate-200 p-5 md:grid-cols-3 dark:border-zinc-800">
+              <div><p class="text-xs text-slate-500 dark:text-zinc-400">{{ 'የተረጋገጠ የአባል መለያ' if lang == 'am' else ('Herrega Miseensa Mirkanaa’e' if lang == 'om' else 'Verified Member Account') }}</p><p class="mt-1 font-semibold">{{ customer_session.customer.participantName }} · {{ customer_session.customer.phoneNumber }}</p></div>
+              <div><p class="text-xs text-slate-500 dark:text-zinc-400">{{ 'ንቁ የዕጣ ትኬቶች' if lang == 'am' else ('Tikeetota Carraa Jiran' if lang == 'om' else 'Active Draw Tickets') }}</p><p class="mt-1 font-mono font-semibold">{{ active_confirmed_count.val }} {{ 'የተረጋገጡ ተሳታፊዎች' if lang == 'am' else ('Hirmaannaa Mirkanaa’e' if lang == 'om' else 'Confirmed Entries') }}</p></div>
+              <div><p class="text-xs text-slate-500 dark:text-zinc-400">{{ 'ጠቅላላ የቴሌብር ክፍያ' if lang == 'am' else ('Kaffaltii Telebirr Waliigalaa' if lang == 'om' else 'Total Telebirr Contributions') }}</p><p class="mt-1 font-mono font-semibold">{{ format_currency(paid_total.val) }}</p></div>
+            </div>
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 p-3 dark:border-zinc-800">
+              <button type="button" data-dash-tab="tickets" class="dash-tab-btn rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">{{ 'የእኔ ንቁ ትኬቶች' if lang == 'am' else ('Tikeetota Jiran' if lang == 'om' else 'My Active Tickets') }} ({{ active_confirmed_count.val }})</button>
+              <button type="button" data-dash-tab="payments" class="dash-tab-btn rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 dark:text-zinc-400">{{ 'የቴሌብር ደረሰኞች' if lang == 'am' else ('Nagahee Telebirr' if lang == 'om' else 'Telebirr Receipts') }} ({{ orders|length }})</button>
+              <button type="button" data-dash-tab="saved" class="dash-tab-btn rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 dark:text-zinc-400">{{ 'የተቀመጡ መኪኖች' if lang == 'am' else ('Konkolaataa Olkaa’ame' if lang == 'om' else 'Saved Vehicles') }} ({{ lotteries|length }})</button>
+            </div>
+            <div class="p-5">
+              <div id="dash-panel-tickets" class="space-y-3">
+                {% for rec in orders %}
+                <div class="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-zinc-800">
+                  <div><p class="text-xs text-slate-500 dark:text-zinc-400">{{ rec.participantName }} · {{ rec.id }} · {{ rec.drawDateDisplay }}</p><p class="mt-1 font-semibold">{{ rec.carName }}</p><div class="mt-2 flex flex-wrap gap-2">{% for num in rec.ticketNumbers %}<span data-status="{{ 'sold' if rec.status in ['PAID','Confirmed','Draw Scheduled','Winner'] else 'pending' }}" class="rounded-md border px-2 py-1 font-mono text-xs font-bold">#{{ num|replace('#','') }}</span>{% endfor %}</div></div>
+                  <div class="text-right">{% if rec.status in ['PAID','Confirmed','Draw Scheduled','Winner'] %}<span class="rounded bg-red-500/15 px-2 py-1 text-[10px] font-bold text-red-700 dark:text-red-300">{{ 'የተረጋገጠ' if lang == 'am' else ('MIRKANAA’E' if lang == 'om' else 'CONFIRMED') }}</span>{% else %}<span class="rounded bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-700 dark:text-amber-300">{{ 'በመጠባበቅ ላይ - የኦፕራተር ማረጋገጫ' if lang == 'am' else ('EEGAA – MIRKANEESSA OOPPIREETERAA' if lang == 'om' else 'PENDING - Awaiting Operator Approval') }}</span>{% endif %}{% if rec.receiptUrl %}<button type="button" onclick="document.getElementById('receipt-card-{{ rec.id }}').classList.toggle('hidden')" class="mt-2 block text-xs font-semibold text-emerald-600 dark:text-emerald-400">{{ 'ደረሰኝ ይመልከቱ' if lang == 'am' else ('Nagahee Ilaali' if lang == 'om' else 'View Receipt') }} ({{ rec.receiptFilename or 'receipt' }})</button>{% endif %}</div>
+                </div>
+                {% endfor %}
+              </div>
+              <div id="dash-panel-payments" class="hidden space-y-3">{% for rec in orders %}{% if rec.receiptUrl %}<button type="button" onclick="document.getElementById('receipt-card-{{ rec.id }}').classList.toggle('hidden')" class="flex w-full items-center justify-between rounded-xl border border-slate-200 p-4 text-left dark:border-zinc-800"><span><strong>{{ rec.carName }}</strong><br /><span class="text-xs">{{ 'የላኪ መለያ' if lang == 'am' else ('Herrega Ergaa' if lang == 'om' else 'Sender Account') }}: {{ rec.senderAccountNumber or '—' }}</span></span><span class="text-xs font-semibold text-emerald-600">{{ 'ደረሰኝ ይመልከቱ' if lang == 'am' else ('Nagahee Ilaali' if lang == 'om' else 'View Receipt') }}</span></button>{% endif %}{% endfor %}</div>
+              <div id="dash-panel-saved" class="hidden text-sm text-slate-500 dark:text-zinc-400">{{ 'የተቀመጡ መኪኖች እዚህ ይታያሉ።' if lang == 'am' else ('Konkolaatoonni olkaa’aman asitti mul’atu.' if lang == 'om' else 'Saved vehicles appear here.') }}</div>
+            </div>
+          </article>
           <article class="desktop-info-card">
             <p class="desktop-overline">{{ t.lotteryPage.clearRules }}</p>
             <h2>{{ t.lotteryPage.lotteryRules }}</h2>
@@ -1001,6 +1070,14 @@
         <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
           {{ 'የደንበኛ ዳሽቦርድ' if lang == 'am' else ('Daashboordii Maamilaa' if lang == 'om' else 'Customer Dashboard') }}
         </h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400">
+          {% if lang == 'am' %}የትኬት ቁጥሮችዎን፣ የቴሌብር ደረሰኞችዎን እና የተቀመጡ የመኪና ዕጣዎችን በአንድ የተረጋገጠ መለያ ይከታተሉ።{% elif lang == 'om' %}Lakkoofsa tikeetii, nagahee Telebirr fi konkolaataa olkaa’ame tokkummaan herrega mirkanaa’e keessatti hordofi.{% else %}Track your active ticket numbers, Telebirr receipts, and saved vehicle draws in one verified account.{% endif %}
+        </p>
+        {% if lotteries|length > 0 %}
+        <button type="button" data-open-checkout="{{ lotteries[0].id }}" class="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-bold text-zinc-950 hover:bg-amber-400">
+          + {{ 'አዲስ ትኬት ይግዙ' if lang == 'am' else ('Tikeetii Haaraa Biti' if lang == 'om' else 'Buy New Ticket') }}
+        </button>
+        {% endif %}
 
         <article class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#11151B] p-5">
           <h3 class="mb-4 font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -1017,9 +1094,34 @@
         </article>
 
         <article class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#11151B] p-5">
-          <h3 class="mb-4 font-display text-lg font-bold text-slate-900 dark:text-white">
-            {{ 'የእኔ ትኬቶች' if lang == 'am' else ('Tikeetota Koo' if lang == 'om' else 'My Tickets') }}
-          </h3>
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-zinc-800">
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white">
+                {{ 'የእኔ ትኬቶች' if lang == 'am' else ('Tikeetota Koo' if lang == 'om' else 'My Tickets') }}
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">
+                {% if lang == 'am' %}ከስልክ ቁጥርዎ ጋር የተገናኙ በመጠባበቅ እና የተሸጡ ትኬት ቁጥሮች (0001–2000)።{% elif lang == 'om' %}Lakkoofsota tikeetii eegaa fi gurgurame (0001–2000) lakkoofsa bilbilaa keetiin walqabatan.{% else %}All Pending and Sold ticket numbers (0001–2000) linked to your phone number.{% endif %}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2"><span class="text-slate-500 dark:text-zinc-400">{{ 'የገባው' if lang == 'am' else ('Seensaa' if lang == 'om' else 'Signed in as') }}: </span><strong>{{ customer_session.customer.participantName }}</strong> ({{ customer_session.customer.phoneNumber }})</span>
+              {% if lotteries|length > 0 %}
+              <button type="button" data-open-checkout="{{ lotteries[0].id }}" class="rounded-lg bg-amber-500 px-3 py-2 font-bold text-zinc-950">+ {{ 'ተጨማሪ ትኬቶች ይግዙ' if lang == 'am' else ('Tikeetota Dabalataa Biti' if lang == 'om' else 'Buy More Tickets') }}</button>
+              {% endif %}
+              <button type="button" data-customer-logout class="rounded-lg border border-slate-300 px-3 py-2 font-semibold dark:border-zinc-700">{{ 'ውጣ' if lang == 'am' else ('Ba’i' if lang == 'om' else 'Logout') }}</button>
+            </div>
+          </div>
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2 text-xs font-semibold">
+              <span class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-amber-700 dark:text-amber-300">{{ 'በመጠባበቅ ላይ' if lang == 'am' else ('Eegaa Jira' if lang == 'om' else 'Pending') }}: <strong id="dashboard-pending-count">{{ 0 }}</strong></span>
+              <span class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-red-700 dark:text-red-300">{{ 'የተሸጠ' if lang == 'am' else ('Gurgurame' if lang == 'om' else 'Sold') }}: <strong id="dashboard-sold-count">{{ 0 }}</strong></span>
+            </div>
+            <div class="flex rounded-lg border border-slate-200 p-1 dark:border-zinc-700">
+              <button type="button" data-dashboard-ticket-filter="all" class="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">{{ 'ሁሉም' if lang == 'am' else ('Hunda' if lang == 'om' else 'All') }}</button>
+              <button type="button" data-dashboard-ticket-filter="pending" class="rounded-md px-3 py-1.5 text-xs font-semibold">{{ 'በመጠባበቅ ላይ' if lang == 'am' else ('Eegaa Jira' if lang == 'om' else 'Pending') }}</button>
+              <button type="button" data-dashboard-ticket-filter="sold" class="rounded-md px-3 py-1.5 text-xs font-semibold">{{ 'የተሸጠ' if lang == 'am' else ('Gurgurame' if lang == 'om' else 'Sold') }}</button>
+            </div>
+          </div>
           {% if orders|length == 0 %}
           <p class="text-sm text-slate-500 dark:text-zinc-400">No tickets yet.</p>
           {% else %}
@@ -1027,7 +1129,7 @@
             {% for rec in orders %}
             {% set paid = rec.status in ['PAID', 'Confirmed', 'Draw Scheduled', 'Winner'] %}
             {% set receipt_pending = rec.status == 'PENDING' and rec.receiptUrl %}
-            <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#090B0E] p-4">
+            <div data-dashboard-ticket-card data-ticket-status="{{ 'sold' if paid else 'pending' }}" class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#090B0E] p-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p class="font-semibold text-slate-900 dark:text-white">{{ rec.carName }}</p>
