@@ -1031,7 +1031,7 @@
                   <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">{{ rec.drawDateDisplay }}</p>
                   <div class="mt-2 flex flex-wrap gap-2">
                     {% for num in rec.ticketNumbers %}
-                    <span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">{{ num }}</span>
+                    <span data-status="{{ 'sold' if paid else ('pending' if receipt_pending else 'available') }}" class="rounded-md border px-2 py-1 font-mono text-xs font-bold">{{ num }}</span>
                     {% endfor %}
                   </div>
                 </div>

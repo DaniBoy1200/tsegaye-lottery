@@ -239,3 +239,42 @@ html[lang="am"] p {
     scroll-behavior: auto !important;
   }
 }
+
+/* Canonical ticket status colors used across every React ticket surface */
+[data-status="pending"] {
+  border-color: rgba(245, 158, 11, 0.75) !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #b45309 !important;
+}
+
+.dark [data-status="pending"] {
+  color: #fcd34d !important;
+}
+
+[data-status="sold"] {
+  border-color: rgba(220, 38, 38, 0.68) !important;
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #b91c1c !important;
+  text-decoration: line-through;
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+
+.dark [data-status="sold"] {
+  color: #fca5a5 !important;
+}
+
+[data-status="available"] {
+  border-color: #52525b !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+[data-status="selected"] {
+  border-color: #10b981 !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  text-decoration: none;
+}

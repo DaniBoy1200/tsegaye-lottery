@@ -3387,6 +3387,7 @@
       topRow.className = 'flex items-center gap-2';
       var numSpan = document.createElement('span');
       numSpan.className = 'font-mono-tabular text-base font-bold text-amber-600 dark:text-amber-400';
+      numSpan.setAttribute('data-status', 'pending');
       numSpan.textContent = String(item.displayTicket || ('#' + (item.ticketNumber || '')));
       var orderSpan = document.createElement('span');
       orderSpan.className = 'font-mono-tabular text-[11px] text-slate-500 dark:text-zinc-400';
@@ -3459,6 +3460,7 @@
       dMeta.className = 'min-w-0 space-y-1 text-xs';
       var dTicketNum = document.createElement('div');
       dTicketNum.className = 'font-mono-tabular text-2xl font-extrabold text-amber-400 tracking-tight';
+      dTicketNum.setAttribute('data-status', 'sold');
       dTicketNum.textContent = String(item.displayTicket || ('#' + (item.ticketNumber || '')));
 
       var dOwner = document.createElement('p');

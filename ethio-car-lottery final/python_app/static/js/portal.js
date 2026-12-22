@@ -1906,6 +1906,8 @@
       var tile = document.createElement('button');
       tile.type = 'button';
       tile.textContent = '#' + numStr;
+      var canonicalStatus = isPending ? 'pending' : isTaken ? 'sold' : isSelected ? 'selected' : 'available';
+      tile.setAttribute('data-status', canonicalStatus);
       if (isTaken || isPending) {
         tile.disabled = true;
         tile.className = 'rounded border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900 py-1 font-mono-tabular text-[11px] text-slate-400 dark:text-zinc-600 line-through cursor-not-allowed';

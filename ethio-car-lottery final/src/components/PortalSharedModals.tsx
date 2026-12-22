@@ -231,7 +231,6 @@ export const OfflineCashBookingModal: React.FC<OfflineCashBookingModalProps> = (
     });
     const q = searchNum.trim();
     return all.filter((item) => {
-      if (item.status !== 'available' && item.status !== 'selected') return false;
       if (q && !item.ticketNumber.includes(q)) return false;
       return true;
     });
@@ -453,10 +452,17 @@ export const OfflineCashBookingModal: React.FC<OfflineCashBookingModalProps> = (
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 max-h-40 overflow-y-auto">
               {pagedItems.map((item) => {
                 const isSel = selectedNumbers.includes(item.ticketNumber);
+                const canonicalStatus =
+                  item.status === 'sold' ? 'sold'
+                  : item.status === 'pending' ? 'pending'
+                  : isSel ? 'selected'
+                  : 'available';
                 return (
                   <button
                     key={item.ticketNumber}
                     type="button"
+                    data-status={canonicalStatus}
+                    disabled={item.status === 'sold' || item.status === 'pending'}
                     onClick={() => toggleNumber(item.ticketNumber)}
                     className={`rounded-md border px-2 py-1.5 font-mono-tabular text-xs font-bold transition-colors cursor-pointer ${
                       isSel

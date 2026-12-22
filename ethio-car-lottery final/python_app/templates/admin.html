@@ -469,7 +469,7 @@
                 <td class="py-3.5 px-4 text-xs font-medium">{{ ord.carName }}</td>
                 <td class="py-3.5 px-4 font-mono-tabular text-xs">
                   {% if ord.ticketIndexNumbers and ord.ticketIndexNumbers != ord.ticketNumbers %}
-                  <span class="block font-semibold text-emerald-700 dark:text-emerald-400">{% for idx in ord.ticketIndexNumbers %}{{ format_ticket_number3(idx|int) }}{{ ', ' if not loop.last else '' }}{% endfor %}</span>
+                  <span data-status="{{ 'pending' if ord.status == 'PENDING' else ('sold' if ord.status in ['PAID', 'CONFIRMED_PAID'] else 'available') }}" class="block font-semibold">{% for idx in ord.ticketIndexNumbers %}{{ format_ticket_number3(idx|int) }}{{ ', ' if not loop.last else '' }}{% endfor %}</span>
                   {% endif %}
                   <span>{% for tk in ord.ticketNumbers %}{{ display_combination(tk) }}{{ ', ' if not loop.last else '' }}{% endfor %}</span>
                   {% if ord.status == 'PENDING' and ord.expiresAtIso %}

@@ -2186,7 +2186,12 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                     .join(', ')}
                                 </span>
                               )}
-                            <span>{ord.ticketNumbers.map(formatCombinationBracket).join(', ')}</span>
+                            <span
+                              data-status={isPending ? 'pending' : isPaidOrder(ord) ? 'sold' : 'available'}
+                              className="rounded border px-1.5 py-0.5"
+                            >
+                              {ord.ticketNumbers.map(formatCombinationBracket).join(', ')}
+                            </span>
                           </td>
                           <td className="py-3.5 px-4 font-mono-tabular text-xs text-slate-600 dark:text-zinc-300">
                             {ord.senderAccountNumber || '—'}

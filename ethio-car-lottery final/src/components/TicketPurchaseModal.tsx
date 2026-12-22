@@ -1146,14 +1146,14 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                     className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] p-2.5 text-xs"
                     aria-label="Ticket grid legend"
                   >
-                    <div className="flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-300">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-emerald-500/60 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                    <div className="flex items-center gap-2 font-medium text-slate-700 dark:text-zinc-300">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-zinc-500 bg-transparent">
                         <Ticket className="h-3 w-3" aria-hidden="true" />
                       </span>
                       <span>{t.legendAvailable}</span>
                     </div>
                     <div className="flex items-center gap-2 font-medium text-amber-700 dark:text-amber-300">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-amber-500 bg-amber-400 text-zinc-950">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-emerald-500 bg-emerald-600 text-white">
                         <Check className="h-3 w-3" aria-hidden="true" />
                       </span>
                       <span>{t.legendSelected}</span>
@@ -1164,8 +1164,8 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                       </span>
                       <span>{t.legendPending}</span>
                     </div>
-                    <div className="flex items-center gap-2 font-medium text-rose-700 dark:text-rose-300">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-rose-500/50 bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                    <div className="flex items-center gap-2 font-medium text-red-700 dark:text-red-300">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-red-600/70 bg-red-600/15 text-red-700 dark:text-red-300">
                         <Ban className="h-3 w-3" aria-hidden="true" />
                       </span>
                       <span>{t.legendSold}</span>

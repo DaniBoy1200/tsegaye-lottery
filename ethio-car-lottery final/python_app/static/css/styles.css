@@ -1814,3 +1814,70 @@ html[lang="am"] .customer-hero p {
     grid-column: span 2;
   }
 }
+
+/* Canonical ticket status colors - independent of active language */
+[data-status="pending"] {
+  border-color: rgba(245, 158, 11, 0.75) !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #b45309 !important;
+}
+
+.dark [data-status="pending"] {
+  color: #fcd34d !important;
+}
+
+[data-status="sold"] {
+  border-color: rgba(220, 38, 38, 0.68) !important;
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #b91c1c !important;
+  text-decoration: line-through;
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+
+.dark [data-status="sold"] {
+  color: #fca5a5 !important;
+}
+
+[data-status="available"] {
+  border-color: #52525b !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+[data-status="selected"] {
+  border-color: #10b981 !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  text-decoration: none;
+}
+
+.legend-swatch.pending,
+.ticket-status-pending {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.legend-swatch.sold,
+.ticket-status-sold {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.legend-swatch.available,
+.ticket-status-available {
+  background: transparent;
+  border: 1px solid #52525b;
+  color: inherit;
+}
+
+.legend-swatch.selected,
+.ticket-status-selected {
+  background: #10b981;
+  border-color: #10b981;
+  color: #10b981;
+}

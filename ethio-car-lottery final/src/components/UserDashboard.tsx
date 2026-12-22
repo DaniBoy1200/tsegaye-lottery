@@ -165,7 +165,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{order.drawDateDisplay}</p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {order.ticketNumbers.map((number) => (
-                            <span key={number} className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                            <span
+                              key={number}
+                              data-status={paid ? 'sold' : receiptPending ? 'pending' : 'available'}
+                              className="rounded-md border px-2 py-1 font-mono text-xs font-bold"
+                            >
                               {number}
                             </span>
                           ))}
