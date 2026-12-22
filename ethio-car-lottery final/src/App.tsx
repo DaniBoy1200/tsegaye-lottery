@@ -125,6 +125,7 @@ function getInitialSection(): string | null {
   const params = new URLSearchParams(window.location.search);
   const rawSec = (params.get('section') || '').trim().toLowerCase();
   const sec = SECTION_ALIASES[rawSec] || rawSec;
+  if (sec === 'lotteries') return null;
   return sec && VALID_SECTIONS.has(sec) ? sec : null;
 }
 
@@ -141,10 +142,10 @@ function getInitialReferralCode(): string {
   const params = new URLSearchParams(window.location.search);
   const fromUrl = (params.get('ref') || params.get('agent') || '').trim();
   if (fromUrl) {
-    window.sessionStorage.setItem('yoni_ref_code', fromUrl);
+    window.sessionStorage.setItem('tsegaye_ref_code', fromUrl);
     return fromUrl;
   }
-  return window.sessionStorage.getItem('yoni_ref_code') || '';
+  return window.sessionStorage.getItem('tsegaye_ref_code') || '';
 }
 
 export default function App() {
@@ -160,6 +161,26 @@ export default function App() {
     getInitialTelebirrOrderId
   );
   const [unauthorizedNotice, setUnauthorizedNotice] = useState(false);
+
+  useEffect(() => {
+    const title =
+      lang === 'am'
+        ? 'ጸጋዬ የመኪና ዕጣ ሎተሪ'
+        : lang === 'om'
+          ? 'Lootarii Konkolaataa Tsaggaayee'
+          : 'Tsegaye Car Lottery';
+    document.title = title;
+    document.documentElement.lang = lang;
+    for (const selector of [
+      'meta[property="og:title"]',
+      'meta[property="og:site_name"]',
+      'meta[name="twitter:title"]',
+      'meta[name="application-name"]',
+    ]) {
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute('content', title);
+    }
+  }, [lang]);
 
   // Firebase Auth & Role Verification state
   const [user, setUser] = useState<User | null>(null);
@@ -875,7 +896,10 @@ export default function App() {
     const normalized = sectionId
       ? SECTION_ALIASES[sectionId.toLowerCase()] || sectionId.toLowerCase()
       : null;
-    const validTarget = normalized && VALID_SECTIONS.has(normalized) ? normalized : null;
+    const validTarget =
+      normalized && normalized !== 'lotteries' && VALID_SECTIONS.has(normalized)
+        ? normalized
+        : null;
 
     setActiveSection(validTarget);
     const nextUrl = validTarget ? `/?section=${validTarget}&lang=${lang}` : `/?lang=${lang}`;
@@ -1326,24 +1350,6 @@ export default function App() {
 
       {activeSection ? (
         <main className="flex-1 flex flex-col">
-          <div className="border-b border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-[#0D1015]">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                {t.nav.sectionOnlyNotice}
-              </span>
-              <a
-                href={`/?lang=${lang}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  returnToCustomerPage();
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{t.nav.viewAllSections}</span>
-              </a>
-            </div>
-          </div>
           <div className="flex-1">{renderFocusedSection()}</div>
         </main>
       ) : (

@@ -54,20 +54,20 @@ const TELEBIRR_WEBHOOK_SECRET = (process.env.TELEBIRR_WEBHOOK_SECRET || '').trim
 
 const ETHIO_SMS_GATEWAY_URL = (process.env.ETHIO_SMS_GATEWAY_URL || '').trim();
 const ETHIO_SMS_API_KEY = (process.env.ETHIO_SMS_API_KEY || '').trim();
-const ETHIO_SMS_SENDER_ID = (process.env.ETHIO_SMS_SENDER_ID || 'YoniCarEkub').trim();
+const ETHIO_SMS_SENDER_ID = (process.env.ETHIO_SMS_SENDER_ID || 'TsegayeCarLottery').trim();
 
 // Receiving payment account details displayed in Step 2 (Manual Transfer + Receipt Upload)
 const TELEBIRR_MERCHANT_PHONE = (process.env.TELEBIRR_MERCHANT_PHONE || '+251 911 204 800').trim();
-const TELEBIRR_RECIPIENT_NAME = (process.env.TELEBIRR_RECIPIENT_NAME || 'Yoni Car Ekub PLC').trim();
+const TELEBIRR_RECIPIENT_NAME = (process.env.TELEBIRR_RECIPIENT_NAME || 'Tsegaye Car Lottery').trim();
 const CBE_ACCOUNT_NUMBER = (process.env.CBE_ACCOUNT_NUMBER || '1000482910457').trim();
-const CBE_RECIPIENT_NAME = (process.env.CBE_RECIPIENT_NAME || 'Yoni Car Ekub PLC').trim();
+const CBE_RECIPIENT_NAME = (process.env.CBE_RECIPIENT_NAME || 'Tsegaye Car Lottery').trim();
 
 // SMTP Email Configuration for Operator Credential Delivery
 const SMTP_HOST = (process.env.SMTP_HOST || '').trim();
 const SMTP_PORT = Number(process.env.SMTP_PORT || 587) || 587;
 const SMTP_USER = (process.env.SMTP_USER || '').trim();
 const SMTP_PASS = (process.env.SMTP_PASS || '').trim();
-const SMTP_FROM_NAME = (process.env.SMTP_FROM_NAME || 'Yoni Car Ekub').trim();
+const SMTP_FROM_NAME = (process.env.SMTP_FROM_NAME || 'Tsegaye Car Lottery').trim();
 
 const FIREBASE_CONFIG_FILE = path.resolve(__dirname, 'firebase-applet-config.json');
 let FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || '').trim();
@@ -572,7 +572,7 @@ function sanitizePrizes(prizes: PrizeRow[]): Array<Omit<PrizeRow, 'phoneNumber'>
 
 const REG_TOKEN_TTL_MS = 3_600_000;
 
-const CUSTOMER_SESSION_COOKIE = 'yoni_customer_session';
+const CUSTOMER_SESSION_COOKIE = 'tsegaye_customer_session';
 const CUSTOMER_SESSION_TTL_SEC = 7 * 24 * 60 * 60;
 
 function issueRegistrationToken(compactPhone: string): string {
@@ -701,7 +701,7 @@ function clearCustomerSessionCookie(res: Response): void {
   );
 }
 
-const OPERATOR_SESSION_COOKIE = 'yoni_operator_session';
+const OPERATOR_SESSION_COOKIE = 'tsegaye_operator_session';
 const OPERATOR_SESSION_TTL_SEC = 7 * 24 * 60 * 60;
 
 function generateTemporaryPassword(length = 10): string {
@@ -883,14 +883,14 @@ async function sendOperatorCredentialsEmail(params: {
       },
     });
     const subject = params.isPasswordReset
-      ? 'Yoni Car Ekub — Operator Portal Password Reset'
-      : 'Yoni Car Ekub — Your Operator Portal Credentials';
+      ? 'Tsegaye Car Lottery — Operator Portal Password Reset'
+      : 'Tsegaye Car Lottery — Your Operator Portal Credentials';
     const textBody = [
       `Hello ${params.fullName} (${params.companyName}),`,
       '',
       params.isPasswordReset
-        ? 'The Super Admin has reset your Yoni Car Ekub Company Operator Portal password.'
-        : 'Your Yoni Car Ekub Company Operator application has been approved!',
+        ? 'The Super Admin has reset your Tsegaye Car Lottery Company Operator Portal password.'
+        : 'Your Tsegaye Car Lottery Company Operator application has been approved!',
       '',
       `Portal URL: ${params.portalUrl}`,
       `Login ID (Email): ${params.toEmail}`,
@@ -898,12 +898,12 @@ async function sendOperatorCredentialsEmail(params: {
       '',
       'Security Notice: On your first sign-in, you will be required to set a new private password before accessing the Operator Portal.',
       '',
-      '— Yoni Car Ekub Team',
+      '— Tsegaye Car Lottery Team',
     ].join('\n');
 
     const htmlBody = `
       <div style="font-family:Inter,Arial,sans-serif;background:#090B0E;color:#E4E4E7;padding:24px;border-radius:12px;max-width:560px;margin:0 auto;border:1px solid #27272A;">
-        <h2 style="color:#10B981;margin:0 0 8px 0;">Yoni Car Ekub · Operator Portal</h2>
+        <h2 style="color:#10B981;margin:0 0 8px 0;">Tsegaye Car Lottery · Operator Portal</h2>
         <p style="font-size:14px;color:#D4D4D8;line-height:1.5;">
           Hello <strong>${escapeHtml(params.fullName)}</strong> (${escapeHtml(params.companyName)}),
         </p>
@@ -1823,7 +1823,7 @@ function defaultSeedState(): StoreState {
         telebirrRef: 'TB-884920144',
         amountPaidEtb: 1020,
         message:
-          'Yoni Car Ekub: Payment PAID via Telebirr (TB-884920144). Ticket ID(s): TKT-94821-1, TKT-94821-2 | Numbers: [3 - 7 - 1 - 0], [5 - 2 - 9 - 4] | Vehicle: Toyota Land Cruiser 2024 | Paid: 1,020 ETB.',
+          'Tsegaye Car Lottery: Payment PAID via Telebirr (TB-884920144). Ticket ID(s): TKT-94821-1, TKT-94821-2 | Numbers: [3 - 7 - 1 - 0], [5 - 2 - 9 - 4] | Vehicle: Toyota Land Cruiser 2024 | Paid: 1,020 ETB.',
         provider: 'SANDBOX_SMS_GATEWAY',
         status: 'DELIVERED',
         sentAt: 'Nov 20, 2026 · 14:22',
@@ -1841,7 +1841,7 @@ function defaultSeedState(): StoreState {
         telebirrRef: 'TB-881204992',
         amountPaidEtb: 510,
         message:
-          'Yoni Car Ekub: Payment PAID via Telebirr (TB-881204992). Ticket ID(s): TKT-94108-1 | Numbers: [8 - 1 - 4 - 7] | Vehicle: Toyota Land Cruiser 2024 | Paid: 510 ETB.',
+          'Tsegaye Car Lottery: Payment PAID via Telebirr (TB-881204992). Ticket ID(s): TKT-94108-1 | Numbers: [8 - 1 - 4 - 7] | Vehicle: Toyota Land Cruiser 2024 | Paid: 510 ETB.',
         provider: 'SANDBOX_SMS_GATEWAY',
         status: 'DELIVERED',
         sentAt: 'Nov 18, 2026 · 11:08',
@@ -2401,7 +2401,7 @@ async function dispatchEthioSmsReceipt(order: OrderRow): Promise<SmsReceiptRow> 
   const ticketIds = order.ticketIds || [];
   const combos = (order.ticketNumbers || []).map(formatBracket);
   const message =
-    `Yoni Car Ekub: Payment PAID via Telebirr (${order.telebirrRef}). ` +
+    `Tsegaye Car Lottery: Payment PAID via Telebirr (${order.telebirrRef}). ` +
     `Ticket ID(s): ${ticketIds.join(', ')} | ` +
     `Numbers: ${combos.join(', ')} | ` +
     `Vehicle: ${order.carName} | Paid: ${Number(order.totalPaidEtb).toLocaleString('en-US')} ETB.`;
@@ -3271,7 +3271,7 @@ async function startServer() {
   app.get('/api/telebirr/config', (_req: Request, res: Response) => {
     res.json({
       sandboxMode: isEffectiveSandboxMode(),
-      merchantName: 'Yoni Car Ekub PLC',
+      merchantName: 'Tsegaye Car Lottery',
       gatewayMode: isEffectiveSandboxMode() ? 'SANDBOX' : 'LIVE',
       receivingAccounts: {
         telebirr: {
@@ -6285,7 +6285,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="yoni-car-ekub-${safeFilename}-participants.csv"`
+      `attachment; filename="tsegaye-car-lottery-${safeFilename}-participants.csv"`
     );
     res.send('\uFEFF' + lines.join('\r\n'));
   });
@@ -6468,7 +6468,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Yoni Car Ekub server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Tsegaye Car Lottery server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

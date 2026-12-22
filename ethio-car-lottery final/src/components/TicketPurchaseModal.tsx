@@ -74,11 +74,11 @@ interface ReceivingAccounts {
 const DEFAULT_RECEIVING_ACCOUNTS: ReceivingAccounts = {
   telebirr: {
     phone: '+251 911 204 800',
-    recipientName: 'Yoni Car Ekub PLC',
+    recipientName: 'Tsegaye Car Lottery',
   },
   cbe: {
     accountNumber: '1000482910457',
-    recipientName: 'Yoni Car Ekub PLC',
+    recipientName: 'Tsegaye Car Lottery',
   },
 };
 

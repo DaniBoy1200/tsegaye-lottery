@@ -109,10 +109,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang }) => {
                     {t.emailLabel}
                   </p>
                   <a
-                    href="mailto:support@yonicarekub.com"
+                    href="mailto:support@tsegayecarlottery.com"
                     className="text-sm font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors mt-0.5 block"
                   >
-                    support@yonicarekub.com
+                    support@tsegayecarlottery.com
                   </a>
                 </div>
               </div>

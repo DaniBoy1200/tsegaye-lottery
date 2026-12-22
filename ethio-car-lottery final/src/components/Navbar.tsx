@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Bell, Globe, LogOut, Menu, Ticket, UserCheck, X } from 'lucide-react';
+import { Bell, Globe, LogOut, Menu, Ticket, UserCheck, X } from 'lucide-react';
 import { CustomerProfile } from '../data/lotteries';
 import { LANG_OPTIONS, Language, TRANSLATIONS } from '../i18n/translations';
-import yoniLogo from '../assets/images/yoni-car-raffle-logo.png';
+import tsegayeLogo from '../assets/images/tsegaye-car-lottery-logo.png';
 
 interface NavbarProps {
   lang: Language;
@@ -37,7 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const sectionHref = (section: string) => `/?section=${section}&lang=${lang}`;
 
   const navLinks = [
-    { id: 'lotteries', label: t.nav.lotteries },
     { id: 'how-it-works', label: t.nav.howItWorks },
     { id: 'rules', label: t.nav.rules },
     { id: 'winners', label: t.nav.winners },
@@ -53,21 +52,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       />
       <div className="app-nav-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
         <div className="app-nav-brand flex items-center gap-3 shrink-0">
-          {activeSection && (
-            <a
-              href={`/?lang=${lang}`}
-              onClick={(e) => {
-                e.preventDefault();
-                setMobileOpen(false);
-                onSelectSection(null);
-              }}
-              aria-label={t.nav.backBtn}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{t.nav.backBtn}</span>
-            </a>
-          )}
           <a
             href={`/?lang=${lang}`}
             onClick={(e) => {
@@ -79,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label={t.brand}
           >
             <img
-              src={yoniLogo}
+              src={tsegayeLogo}
               alt={t.brand}
               className="h-11 w-auto max-w-[180px] object-contain"
             />
@@ -214,20 +198,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] px-4 py-4 space-y-2">
-          {activeSection && (
-            <a
-              href={`/?lang=${lang}`}
-              onClick={(e) => {
-                e.preventDefault();
-                setMobileOpen(false);
-                onSelectSection(null);
-              }}
-              className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{t.nav.backBtn}</span>
-            </a>
-          )}
           {navLinks.map((link) => (
             <a
               key={link.id}

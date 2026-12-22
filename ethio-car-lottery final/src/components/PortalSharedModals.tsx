@@ -568,7 +568,7 @@ export const FinancialSummaryPanel: React.FC<FinancialSummaryPanelProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `yoni-car-ekub-${lotteryId}-participants.csv`;
+      a.download = `tsegaye-car-lottery-${lotteryId}-participants.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

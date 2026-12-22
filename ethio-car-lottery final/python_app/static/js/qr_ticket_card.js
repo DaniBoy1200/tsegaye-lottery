@@ -3,7 +3,7 @@
 
   // Pure JS ISO-18004 QR Code Matrix Generator (Byte mode, Level M)
   // and HTML5 Canvas High-DPI Digital Ticket Card PNG Exporter for
-  // "Yoni የመኪና ዕቁብ STAREX".
+  // "ጸጋዬ የመኪና ዕጣ ሎተሪ".
 
   var GF_EXP = new Uint8Array(512);
   var GF_LOG = new Uint8Array(256);
@@ -395,7 +395,7 @@
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ECFDF5';
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText('Yoni የመኪና ዕቁብ STAREX', 132, 74);
+    ctx.fillText('ጸጋዬ የመኪና ዕጣ ሎተሪ', 132, 74);
 
     ctx.fillStyle = '#34D399';
     ctx.font = 'bold 18px sans-serif';
@@ -452,7 +452,7 @@
     );
 
     var qrPayload = JSON.stringify({
-      brand: 'Yoni Car Ekub',
+      brand: 'Tsegaye Car Lottery',
       tkt: ticketNumber,
       tid: ticketId,
       ord: orderId,
@@ -490,7 +490,7 @@
     ctx.fillStyle = '#6B7280';
     ctx.font = '15px sans-serif';
     ctx.fillText(
-      'Order ' + orderId + ' · Verified ' + String(ticket.approvedAt || ticket.paidAt || '') + ' · Yoni የመኪና ዕቁብ STAREX',
+      'Order ' + orderId + ' · Verified ' + String(ticket.approvedAt || ticket.paidAt || '') + ' · ጸጋዬ የመኪና ዕጣ ሎተሪ',
       56,
       height - 40
     );
@@ -498,13 +498,13 @@
     var dataUrl = canvas.toDataURL('image/png');
     var link = document.createElement('a');
     link.href = dataUrl;
-    link.download = 'yoni-car-ekub-ticket-' + ticketNumber + '.png';
+    link.download = 'tsegaye-car-lottery-ticket-' + ticketNumber + '.png';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   }
 
-  global.YoniTicketCard = {
+  global.TsegayeTicketCard = {
     generateQrMatrix: generateQrMatrix,
     createQrSvgElement: createQrSvgElement,
     downloadDigitalTicketPng: downloadDigitalTicketPng,

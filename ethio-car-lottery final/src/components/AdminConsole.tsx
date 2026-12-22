@@ -81,7 +81,7 @@ import {
   LockedDrawPool,
 } from './DigitalDrawMachine';
 import { LANG_OPTIONS, Language, TRANSLATIONS, formatCurrency } from '../i18n/translations';
-import yoniLogo from '../assets/images/yoni-car-raffle-logo.png';
+import tsegayeLogo from '../assets/images/tsegaye-car-lottery-logo.png';
 import {
   DrawLockBadge,
   FinancialSummaryPanel,
@@ -1344,7 +1344,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const handleCopyCredentials = async () => {
     if (!latestCredentials) return;
     const text = [
-      `Yoni Car Ekub — Operator Portal Credentials`,
+      `Tsegaye Car Lottery — Operator Portal Credentials`,
       `Portal URL: ${window.location.origin}/company?lang=en`,
       `Company: ${latestCredentials.companyName}`,
       `Email / Login ID: ${latestCredentials.email}`,
@@ -1536,7 +1536,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
           <div className="h-[2px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600" />
           <div className="px-5 py-4 border-b border-slate-200 dark:border-zinc-800">
             <img
-              src={yoniLogo}
+              src={tsegayeLogo}
               alt={tl.brand}
               className="h-12 w-auto max-w-[196px] object-contain block"
             />
@@ -3036,7 +3036,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                     type="email"
                     value={adminEmailInput}
                     onChange={(e) => setAdminEmailInput(e.target.value)}
-                    placeholder="admin@yonicarekub.com"
+                    placeholder="admin@tsegayecarlottery.com"
                     className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B0E] px-3 py-2 text-xs"
                   />
                   <input

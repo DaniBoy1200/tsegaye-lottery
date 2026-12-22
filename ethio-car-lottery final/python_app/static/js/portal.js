@@ -2021,8 +2021,8 @@
           var downloadButton = document.getElementById('offline-ticket-download');
           if (downloadButton) {
             downloadButton.addEventListener('click', function () {
-              if (window.YoniTicketCard && typeof window.YoniTicketCard.downloadDigitalTicketPng === 'function') {
-                window.YoniTicketCard.downloadDigitalTicketPng({
+              if (window.TsegayeTicketCard && typeof window.TsegayeTicketCard.downloadDigitalTicketPng === 'function') {
+                window.TsegayeTicketCard.downloadDigitalTicketPng({
                   ticketNumber: String(offlineSelectedTickets[0] || ''),
                   carName: lottery,
                   drawDateDisplay: '',
@@ -2032,7 +2032,7 @@
                   paymentChannel: 'Cash / In-Person',
                   transactionRef: cashRef,
                   status: 'Confirmed',
-                  brandTitle: 'Yoni የመኪና ዕቁብ STAREX'
+                  brandTitle: 'ጸጋዬ የመኪና ዕጣ ሎተሪ'
                 });
               }
             });
@@ -2066,7 +2066,7 @@
         var blob = await res.blob();
         var disp = res.headers.get('content-disposition') || '';
         var match = disp.match(/filename="?([^"]+)"?/i);
-        var filename = match ? match[1] : 'yoni-car-ekub-' + lotteryId + '-participants.csv';
+        var filename = match ? match[1] : 'tsegaye-car-lottery-' + lotteryId + '-participants.csv';
         var objUrl = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = objUrl;

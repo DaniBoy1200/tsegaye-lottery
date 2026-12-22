@@ -787,10 +787,10 @@
     var urlParams = new URLSearchParams(window.location.search);
     var urlRef = (urlParams.get('ref') || urlParams.get('agent') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
     if (urlRef) {
-      sessionStorage.setItem('yoni_ref_code', urlRef);
+      sessionStorage.setItem('tsegaye_ref_code', urlRef);
       initialAgentCode = urlRef;
     } else {
-      initialAgentCode = (sessionStorage.getItem('yoni_ref_code') || '').trim();
+      initialAgentCode = (sessionStorage.getItem('tsegaye_ref_code') || '').trim();
     }
   } catch (_) {}
 
@@ -817,8 +817,8 @@
     transactionRef: '',
     agentCode: initialAgentCode,
     receivingAccounts: boot.receivingAccounts || {
-      telebirr: { phone: '+251 911 204 800', recipientName: 'Yoni Car Ekub PLC' },
-      cbe: { accountNumber: '1000482910457', recipientName: 'Yoni Car Ekub PLC' },
+      telebirr: { phone: '+251 911 204 800', recipientName: 'Tsegaye Car Lottery' },
+      cbe: { accountNumber: '1000482910457', recipientName: 'Tsegaye Car Lottery' },
     },
   };
 
@@ -2129,7 +2129,7 @@
       initialAgentCode = code;
       checkoutState.agentCode = code;
       try {
-        sessionStorage.setItem('yoni_ref_code', code);
+        sessionStorage.setItem('tsegaye_ref_code', code);
       } catch (_) {}
       if (agentCodeInput) agentCodeInput.value = code;
       closeReferralModal();
@@ -3427,7 +3427,7 @@
       var dBrandWrap = document.createElement('div');
       var dTitle = document.createElement('p');
       dTitle.className = 'text-[11px] font-bold tracking-wide text-emerald-400';
-      dTitle.textContent = ca.digitalTicketTitle || 'Yoni የመኪና ዕቁብ STAREX';
+      dTitle.textContent = ca.digitalTicketTitle || 'ጸጋዬ የመኪና ዕጣ ሎተሪ';
       var dSub = document.createElement('p');
       dSub.className = 'text-xs font-semibold text-white truncate mt-0.5';
       dSub.textContent = String(item.carName || '');
@@ -3469,8 +3469,8 @@
       var qrPayload = 'YONI-EKUB|' + String(item.orderId || '') + '|' + String(item.ticketNumber || '') + '|' + String(item.transactionRef || item.telebirrRef || '');
       var qrBox = document.createElement('div');
       qrBox.className = 'rounded-lg bg-white p-1.5 shrink-0';
-      if (window.YoniTicketCard && typeof window.YoniTicketCard.createQrSvgElement === 'function') {
-        qrBox.appendChild(window.YoniTicketCard.createQrSvgElement(qrPayload, 72));
+      if (window.TsegayeTicketCard && typeof window.TsegayeTicketCard.createQrSvgElement === 'function') {
+        qrBox.appendChild(window.TsegayeTicketCard.createQrSvgElement(qrPayload, 72));
       }
 
       dBody.appendChild(dMeta);
@@ -3481,8 +3481,8 @@
       dlBtn.className = 'w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-xs font-semibold text-white transition-colors cursor-pointer';
       dlBtn.textContent = ca.downloadTicketPng || 'Download Ticket Image';
       dlBtn.addEventListener('click', function () {
-        if (window.YoniTicketCard && typeof window.YoniTicketCard.downloadDigitalTicketPng === 'function') {
-          window.YoniTicketCard.downloadDigitalTicketPng({
+        if (window.TsegayeTicketCard && typeof window.TsegayeTicketCard.downloadDigitalTicketPng === 'function') {
+          window.TsegayeTicketCard.downloadDigitalTicketPng({
             ticketNumber: String(item.ticketNumber || ''),
             carName: String(item.carName || ''),
             drawDateDisplay: String(item.drawDateDisplay || ''),
@@ -3492,7 +3492,7 @@
             paymentChannel: String(item.paymentChannel || 'Telebirr'),
             transactionRef: String(item.transactionRef || item.telebirrRef || ''),
             status: String(item.status || 'PAID'),
-            brandTitle: ca.digitalTicketTitle || 'Yoni የመኪና ዕቁብ STAREX',
+            brandTitle: ca.digitalTicketTitle || 'ጸጋዬ የመኪና ዕጣ ሎተሪ',
           });
         }
       });

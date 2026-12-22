@@ -1,7 +1,6 @@
 /**
  * Pure TypeScript ISO-18004 QR Code Matrix Generator (Byte mode, Level M)
  * and HTML5 Canvas High-DPI Digital Ticket Card PNG Exporter for
- * "Yoni የመኪና ዕቁብ STAREX".
  */
 
 // GF(256) with primitive polynomial 0x11D (x^8 + x^4 + x^3 + x^2 + 1)
@@ -418,7 +417,7 @@ export async function downloadDigitalTicketPng(ticket: DigitalTicketCardPayload)
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#ECFDF5';
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText('Yoni የመኪና ዕቁብ STAREX', 132, 74);
+  ctx.fillText('ጸጋዬ የመኪና ዕጣ ሎተሪ', 132, 74);
 
   ctx.fillStyle = '#34D399';
   ctx.font = 'bold 18px sans-serif';
@@ -506,7 +505,7 @@ export async function downloadDigitalTicketPng(ticket: DigitalTicketCardPayload)
 
   // QR Code container on right
   const qrPayload = JSON.stringify({
-    brand: 'Yoni Car Ekub',
+    brand: 'Tsegaye Car Lottery',
     tkt: displayTicketNumber,
     tid: ticket.ticketId,
     v: ticket.verificationCode || ticket.ticketId,
@@ -544,7 +543,7 @@ export async function downloadDigitalTicketPng(ticket: DigitalTicketCardPayload)
   ctx.fillStyle = '#6B7280';
   ctx.font = '15px sans-serif';
   ctx.fillText(
-    `Order ${ticket.orderId} · Verified ${ticket.approvedAt} · Yoni የመኪና ዕቁብ STAREX`,
+    `Order ${ticket.orderId} · Verified ${ticket.approvedAt} · Tsegaye Car Lottery`,
     56,
     height - 18
   );
@@ -552,7 +551,7 @@ export async function downloadDigitalTicketPng(ticket: DigitalTicketCardPayload)
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
   link.href = dataUrl;
-  link.download = `yoni-car-ekub-ticket-${ticket.ticketNumber}.png`;
+  link.download = `tsegaye-car-lottery-ticket-${ticket.ticketNumber}.png`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

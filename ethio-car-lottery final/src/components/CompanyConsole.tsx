@@ -48,7 +48,7 @@ import {
   parseTicketNumber001To2000,
 } from '../data/lotteries';
 import { LANG_OPTIONS, Language, TRANSLATIONS, formatCurrency } from '../i18n/translations';
-import yoniLogo from '../assets/images/yoni-car-raffle-logo.png';
+import tsegayeLogo from '../assets/images/tsegaye-car-lottery-logo.png';
 import {
   DrawLockBadge,
   FinancialSummaryPanel,
@@ -427,7 +427,7 @@ export const CompanyConsole: React.FC<CompanyConsoleProps> = ({
     const totalTickets = Math.round(Number(newTotalTickets));
     const specs = newSpecs.trim();
     const requireFullSoldBeforeDraw = Boolean(newRequireFullSold);
-    const operatorEmail = operatorSession?.email || user?.email || 'operator@yonicarekub.com';
+    const operatorEmail = operatorSession?.email || user?.email || 'operator@tsegayecarlottery.com';
 
     if (name.length < 2 || trim.length < 2 || category.length < 2 || carModelYear.length < 2) {
       setCreateError('Please fill in Vehicle Name, Trim / Edition, Category, and Car Model & Year.');
@@ -951,7 +951,7 @@ export const CompanyConsole: React.FC<CompanyConsoleProps> = ({
           <div className="h-[2px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600" />
           <div className="px-5 py-4 border-b border-slate-200 dark:border-zinc-800">
             <img
-              src={yoniLogo}
+              src={tsegayeLogo}
               alt={tl.brand}
               className="h-12 w-auto max-w-[196px] object-contain block"
             />

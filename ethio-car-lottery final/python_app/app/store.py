@@ -1322,7 +1322,7 @@ def _migrate_legacy_operator_emails(value: Any) -> bool:
         for key, item in value.items():
             if key in {"email", "operatorEmail", "actorEmail"} and isinstance(item, str):
                 local_part, separator, domain = item.rpartition("@")
-                if separator and domain.casefold() == "yonicarekub.com":
+                if separator and domain.casefold() == "tsegayecarlottery.com":
                     value[key] = f"{local_part}@tsegayecarlottery.com"
                     changed = True
             elif isinstance(item, (dict, list)):

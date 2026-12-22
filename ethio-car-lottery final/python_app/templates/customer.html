@@ -36,19 +36,6 @@
 
   {% include "partials/navbar.html" %}
 
-  {% if active_section %}
-  <div class="border-b border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-[#0D1015]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-        {{ t.nav.sectionOnlyNotice }}
-      </span>
-      <a href="/lotteries?lang={{ lang }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-        {{ icon('arrow-left', 'h-3.5 w-3.5') }}
-        <span>{{ t.nav.viewAllSections }}</span>
-      </a>
-    </div>
-  </div>
-  {% endif %}
 
   <main class="flex-1">
     {% if not active_section %}

@@ -1,6 +1,6 @@
-# Yoni Car Ekub — Python FastAPI + Jinja2 Web Application
+# Tsegaye Car Lottery — Python FastAPI + Jinja2 Web Application
 
-This directory contains the complete Python conversion of **Yoni Car Ekub**, built with **FastAPI**, **Jinja2** templates, **Tailwind CSS**, and vanilla **JavaScript** (`static/js/`), backed by a thread-safe JSON persistence layer (`data/db.json`).
+This directory contains the complete Python conversion of **Tsegaye Car Lottery**, built with **FastAPI**, **Jinja2** templates, **Tailwind CSS**, and vanilla **JavaScript** (`static/js/`), backed by a thread-safe JSON persistence layer (`data/db.json`).
 
 ## Project Structure
 

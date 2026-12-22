@@ -462,7 +462,7 @@ export const TelebirrCheckoutView: React.FC<TelebirrCheckoutViewProps> = ({
 
                     <div className="rounded-lg border border-zinc-800 bg-[#11151B] p-3 font-mono-tabular text-xs text-zinc-200 leading-relaxed">
                       {smsReceipt?.message ||
-                        `Yoni Car Ekub: Payment PAID via Telebirr (${order.telebirrRef}).`}
+                        `Tsegaye Car Lottery: Payment PAID via Telebirr (${order.telebirrRef}).`}
                     </div>
                   </div>
 

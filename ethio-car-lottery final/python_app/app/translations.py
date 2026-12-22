@@ -19,7 +19,7 @@ def format_currency(amount: int | float, lang: Language) -> str:
 
 TRANSLATIONS: dict[str, dict] = {
     "en": {
-        "brand": "Yoni Car Ekub",
+        "brand": "Tsegaye Car Lottery",
         "currency": "ETB",
         "langToggleLabel": "English",
         "nav": {
@@ -464,7 +464,7 @@ TRANSLATIONS: dict[str, dict] = {
                     "question": "How will I know if I win?",
                     "answer": (
                         "Winners receive an immediate automated SMS and phone call from our verified Addis Ababa "
-                        "office, plus an alert inside their Yoni Car Ekub Dashboard. Winning ticket numbers "
+                        "office, plus an alert inside their Tsegaye Car Lottery Dashboard. Winning ticket numbers "
                         "are also published immediately in the Recent Winners and Audit Trail sections."
                     ),
                 },
@@ -682,7 +682,7 @@ TRANSLATIONS: dict[str, dict] = {
             "sandboxBadge": "SANDBOX MODE",
             "liveBadge": "LIVE GATEWAY READY",
             "merchantLabel": "Merchant",
-            "merchantName": "Yoni Car Ekub PLC",
+            "merchantName": "Tsegaye Car Lottery",
             "orderPendingBadge": "ORDER PENDING",
             "orderPaidBadge": "PAYMENT PAID",
             "payerMobile": "Telebirr Account (+251)",
@@ -1116,7 +1116,7 @@ TRANSLATIONS: dict[str, dict] = {
         },
     },
     "am": {
-        "brand": "ዮኒ መኪና ዕቁብ",
+        "brand": "ጸጋዬ የመኪና ዕጣ ሎተሪ",
         "currency": "ብር",
         "langToggleLabel": "አማርኛ",
         "nav": {
@@ -1718,7 +1718,7 @@ TRANSLATIONS: dict[str, dict] = {
             "sandboxBadge": "የሙከራ መድረክ (SANDBOX)",
             "liveBadge": "ቀጥታ ዝግጁ (LIVE READY)",
             "merchantLabel": "ነጋዴ",
-            "merchantName": "ዮኒ መኪና ዕቁብ",
+            "merchantName": "ጸጋዬ የመኪና ዕጣ ሎተሪ",
             "orderPendingBadge": "ክፍያ በመጠባበቅ ላይ (PENDING)",
             "orderPaidBadge": "ክፍያ ተፈጽሟል (PAID)",
             "payerMobile": "የቴሌብር ስልክ (+251)",
@@ -2140,7 +2140,7 @@ TRANSLATIONS: dict[str, dict] = {
         },
     },
     "om": {
-        "brand": "Yoni Car Ekub",
+        "brand": "Lootarii Konkolaataa Tsaggaayee",
         "currency": "ETB",
         "langToggleLabel": "Afaan Oromoo",
         "nav": {
@@ -2164,7 +2164,7 @@ TRANSLATIONS: dict[str, dict] = {
             "messages": "Ergaawwan",
         },
         "landing": {
-            "brandName": "Lotarii Konkolaataa Tsegaye",
+            "brandName": "Lootarii Konkolaataa Tsaggaayee",
             "brandShort": "LOTARII KONKOLAATAA",
             "pageTitle": "Lotarii Konkolaataa Tsegaye — Lakkoofsa Filadhu, Konkolaataa Mo'adhu",
             "pageDescription": "Lakkoofsa tikeetii filadhu, Telebirr ykn CBE'n kaffali, carraa konkolaataa ifa ta'e itti aanu irratti hirmaadhu.",
@@ -2742,7 +2742,7 @@ TRANSLATIONS: dict[str, dict] = {
             "sandboxBadge": "HAALA YAALII (SANDBOX)",
             "liveBadge": "KALLATTII QOPHII (LIVE)",
             "merchantLabel": "Daldalaa",
-            "merchantName": "Yoni Car Ekub PLC",
+            "merchantName": "Lootarii Konkolaataa Tsaggaayee",
             "orderPendingBadge": "KAFFALTII EEGGACHAA (PENDING)",
             "orderPaidBadge": "KAFFALTII RAAWWATAME (PAID)",
             "payerMobile": "Herrega Telebirr (+251)",

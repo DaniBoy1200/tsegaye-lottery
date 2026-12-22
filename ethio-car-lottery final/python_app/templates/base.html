@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block page_title %}{{ t.brand }} — Transparent Luxury Car Raffles in Ethiopia{% endblock %}</title>
+    <title>{% block page_title %}{% if lang == 'am' %}ጸጋዬ የመኪና ዕጣ ሎተሪ{% elif lang == 'om' %}Lootarii Konkolaataa Tsaggaayee{% else %}Tsegaye Car Lottery{% endif %}{% endblock %}</title>
+    <meta property="og:title" content="{% if lang == 'am' %}ጸጋዬ የመኪና ዕጣ ሎተሪ{% elif lang == 'om' %}Lootarii Konkolaataa Tsaggaayee{% else %}Tsegaye Car Lottery{% endif %}" />
+    <meta property="og:site_name" content="{% if lang == 'am' %}ጸጋዬ የመኪና ዕጣ ሎተሪ{% elif lang == 'om' %}Lootarii Konkolaataa Tsaggaayee{% else %}Tsegaye Car Lottery{% endif %}" />
+    <meta name="twitter:title" content="{% if lang == 'am' %}ጸጋዬ የመኪና ዕጣ ሎተሪ{% elif lang == 'om' %}Lootarii Konkolaataa Tsaggaayee{% else %}Tsegaye Car Lottery{% endif %}" />
+    <meta name="application-name" content="{% if lang == 'am' %}ጸጋዬ የመኪና ዕጣ ሎተሪ{% elif lang == 'om' %}Lootarii Konkolaataa Tsaggaayee{% else %}Tsegaye Car Lottery{% endif %}" />
     <meta name="description" content="{% block page_description %}Win your dream luxury car in Ethiopia for a small ticket price. Transparent, legally audited car raffles with secure Telebirr payments.{% endblock %}" />
     <link rel="icon" href="{% block page_icon %}/car%20logo.png{% endblock %}" />
     <link rel="apple-touch-icon" href="{% block apple_touch_icon %}/car%20logo.png{% endblock %}" />

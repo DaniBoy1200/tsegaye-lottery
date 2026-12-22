@@ -19,7 +19,7 @@ export function formatCurrency(amount: number, lang: Language): string {
 
 export const TRANSLATIONS = {
   en: {
-    brand: 'Yoni Car Ekub',
+    brand: 'Tsegaye Car Lottery',
     currency: 'ETB',
     langToggleLabel: 'English',
     nav: {
@@ -285,7 +285,7 @@ export const TRANSLATIONS = {
           id: 'faq-4',
           question: 'How will I know if I win?',
           answer:
-            'Winners receive an immediate automated SMS and phone call from our verified Addis Ababa office, plus an alert inside their Yoni Car Ekub Dashboard. Winning ticket numbers are also published immediately in the Recent Winners and Audit Trail sections.',
+            'Winners receive an immediate automated SMS and phone call from our verified Addis Ababa office, plus an alert inside their Tsegaye Car Lottery Dashboard. Winning ticket numbers are also published immediately in the Recent Winners and Audit Trail sections.',
         },
         {
           id: 'faq-5',
@@ -505,7 +505,7 @@ export const TRANSLATIONS = {
       sandboxBadge: 'SANDBOX MODE',
       liveBadge: 'LIVE GATEWAY READY',
       merchantLabel: 'Merchant',
-      merchantName: 'Yoni Car Ekub PLC',
+      merchantName: 'Tsegaye Car Lottery',
       orderPendingBadge: 'ORDER PENDING',
       orderPaidBadge: 'PAYMENT PAID',
       payerMobile: 'Telebirr Account (+251)',
@@ -620,10 +620,10 @@ export const TRANSLATIONS = {
       marketValuePlatePlaceholder: 'e.g. 3,500,000 ETB · Code 2',
       showroomLocationLabel: 'Showroom / Handover Location',
       showroomLocationPlaceholder: 'e.g. Bole Showroom, Addis Ababa',
-      operatorEmailPlaceholder: 'e.g. operator@yonicarekub.com',
+      operatorEmailPlaceholder: 'e.g. operator@tsegayecarlottery.com',
       lotteryTermsLabel: 'Lottery Description & Terms',
       lotteryTermsPlaceholder:
-        'Official Yoni Car Ekub draw rules, payment deadline, and handover details...',
+        'Official Tsegaye Car Lottery draw rules, payment deadline, and handover details...',
       invalidMarketValueErr: 'Enter a valid estimated market value (e.g. 3,500,000 ETB · Code 2).',
       invalidStartTicketErr: 'Enter a starting ticket number or code (e.g. 001).',
       serviceFeeEtbLabel: 'Service Fee (ETB / Ticket)',
@@ -867,7 +867,7 @@ export const TRANSLATIONS = {
     },
   },
   am: {
-    brand: 'ዮኒ መኪና ዕቁብ',
+    brand: 'ጸጋዬ የመኪና ዕጣ ሎተሪ',
     currency: 'ብር',
     langToggleLabel: 'አማርኛ',
     nav: {
@@ -1346,7 +1346,7 @@ export const TRANSLATIONS = {
       sandboxBadge: 'የሙከራ መድረክ (SANDBOX)',
       liveBadge: 'ቀጥታ ዝግጁ (LIVE READY)',
       merchantLabel: 'ነጋዴ',
-      merchantName: 'ዮኒ መኪና ዕቁብ',
+      merchantName: 'ጸጋዬ የመኪና ዕጣ ሎተሪ',
       orderPendingBadge: 'ክፍያ በመጠባበቅ ላይ (PENDING)',
       orderPaidBadge: 'ክፍያ ተፈጽሟል (PAID)',
       payerMobile: 'የቴሌብር ስልክ (+251)',
@@ -1461,10 +1461,10 @@ export const TRANSLATIONS = {
       marketValuePlatePlaceholder: 'ለምሳሌ፡ 3,500,000 ETB · Code 2',
       showroomLocationLabel: 'ሾውሩም / የመኪና መረከቢያ ቦታ',
       showroomLocationPlaceholder: 'ለምሳሌ፡ ቦሌ ሾውሩም፣ አዲስ አበባ',
-      operatorEmailPlaceholder: 'ለምሳሌ፡ operator@yonicarekub.com',
+      operatorEmailPlaceholder: 'ለምሳሌ፡ operator@tsegayecarlottery.com',
       lotteryTermsLabel: 'የዕጣው መግለጫ እና ደንቦች',
       lotteryTermsPlaceholder:
-        'የYoni Car Ekub ኦፊሴላዊ የዕጣ ደንቦች፣ የክፍያ ገደብ እና የርክክብ ዝርዝሮች...',
+        'የጸጋዬ የመኪና ዕጣ ሎተሪ ኦፊሴላዊ የዕጣ ደንቦች፣ የክፍያ ገደብ እና የርክክብ ዝርዝሮች...',
       invalidMarketValueErr: 'እባክዎ ትክክለኛ ግምታዊ የገበያ ዋጋ ያስገቡ (ለምሳሌ፡ 3,500,000 ETB · Code 2)።',
       invalidStartTicketErr: 'እባክዎ መነሻ የትኬት ቁጥር ወይም ኮድ ያስገቡ (ለምሳሌ፡ 001)።',
       serviceFeeEtbLabel: 'የአገልግሎት ክፍያ (ብር / ትኬት)',
@@ -1708,7 +1708,7 @@ export const TRANSLATIONS = {
     },
   },
   om: {
-    brand: 'Yoni Car Ekub',
+    brand: 'Lootarii Konkolaataa Tsaggaayee',
     currency: 'ETB',
     langToggleLabel: 'Afaan Oromoo',
     nav: {
@@ -2192,7 +2192,7 @@ export const TRANSLATIONS = {
       sandboxBadge: 'HAALA YAALII (SANDBOX)',
       liveBadge: 'KALLATTII QOPHII (LIVE)',
       merchantLabel: 'Daldalaa',
-      merchantName: 'Yoni Car Ekub PLC',
+      merchantName: 'Lootarii Konkolaataa Tsaggaayee',
       orderPendingBadge: 'KAFFALTII EEGGACHAA (PENDING)',
       orderPaidBadge: 'KAFFALTII RAAWWATAME (PAID)',
       payerMobile: 'Herrega Telebirr (+251)',
@@ -2307,10 +2307,10 @@ export const TRANSLATIONS = {
       marketValuePlatePlaceholder: 'fkn. 3,500,000 ETB · Code 2',
       showroomLocationLabel: 'Bakka Kenniinsaa / Showroom',
       showroomLocationPlaceholder: 'fkn. Bole Showroom, Finfinnee',
-      operatorEmailPlaceholder: 'fkn. operator@yonicarekub.com',
+      operatorEmailPlaceholder: 'fkn. operator@tsegayecarlottery.com',
       lotteryTermsLabel: 'Ibsa fi Seera Carraa',
       lotteryTermsPlaceholder:
-        'Seera carraa Yoni Car Ekub, daangaa yeroo kaffaltii fi haala kenniinsaa...',
+        'Seera carraa Lootarii Konkolaataa Tsaggaayee, daangaa yeroo kaffaltii fi haala kenniinsaa...',
       invalidMarketValueErr: 'Maaloo tilmaama gatii gabaa sirrii galchaa (fkn. 3,500,000 ETB · Code 2).',
       invalidStartTicketErr: 'Maaloo lakkoofsa ykn koodii tikeetii jalqabaa galchaa (fkn. 001).',
       serviceFeeEtbLabel: 'Kaffaltii Tajaajilaa (ETB / Tikeetii)',

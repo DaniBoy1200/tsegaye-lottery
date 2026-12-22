@@ -24,7 +24,7 @@ export const OfficialTicketCard: React.FC<OfficialTicketCardProps> = ({ ticket }
     [ticket.ticketId, ticketNumber, verificationCode]
   );
   const qr = useMemo(() => generateQrMatrix(qrPayload), [qrPayload]);
-  const shareText = `Official Yoni Car Equib ticket #${ticketNumber} · ${ticket.carName} · ${ticket.drawStatus || 'Confirmed'} · Verification code: ${verificationCode}`;
+  const shareText = `Official Tsegaye Car Lottery ticket #${ticketNumber} · ${ticket.carName} · ${ticket.drawStatus || 'Confirmed'} · Verification code: ${verificationCode}`;
 
   const download = async () => {
     setError('');
@@ -62,7 +62,7 @@ export const OfficialTicketCard: React.FC<OfficialTicketCardProps> = ({ ticket }
           <div className="flex min-w-0 items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
             <span className="truncate text-[11px] font-bold text-emerald-300">
-              Yoni Car Equib · Official Ticket
+              Tsegaye Car Lottery · Official Ticket
             </span>
           </div>
           <span className="shrink-0 rounded border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-200">

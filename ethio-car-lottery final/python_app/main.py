@@ -91,7 +91,7 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 SESSION_COOKIE_NAME = "ethio_portal_session"
-CUSTOMER_SESSION_COOKIE = "yoni_customer_session"
+CUSTOMER_SESSION_COOKIE = "tsegaye_customer_session"
 CUSTOMER_SESSION_TTL_SEC = 7 * 24 * 60 * 60
 SESSION_SECRET = os.getenv("SESSION_SECRET", "").strip() or secrets.token_hex(32)
 OTP_SIGNING_SECRET = os.getenv("OTP_SIGNING_SECRET", "").strip() or SESSION_SECRET
@@ -111,13 +111,13 @@ TELEBIRR_PRIVATE_KEY = os.getenv("TELEBIRR_PRIVATE_KEY", "").strip()
 TELEBIRR_WEBHOOK_SECRET = os.getenv("TELEBIRR_WEBHOOK_SECRET", "").strip()
 ETHIO_SMS_GATEWAY_URL = os.getenv("ETHIO_SMS_GATEWAY_URL", "").strip()
 ETHIO_SMS_API_KEY = os.getenv("ETHIO_SMS_API_KEY", "").strip()
-ETHIO_SMS_SENDER_ID = os.getenv("ETHIO_SMS_SENDER_ID", "YoniCarEkub").strip()
+ETHIO_SMS_SENDER_ID = os.getenv("ETHIO_SMS_SENDER_ID", "TsegayeCarLottery").strip()
 
 # Receiving payment account details displayed in Step 2 (Manual Transfer + Receipt Upload)
 TELEBIRR_MERCHANT_PHONE = os.getenv("TELEBIRR_MERCHANT_PHONE", "+251 911 204 800").strip()
-TELEBIRR_RECIPIENT_NAME = os.getenv("TELEBIRR_RECIPIENT_NAME", "Yoni Car Ekub PLC").strip()
+TELEBIRR_RECIPIENT_NAME = os.getenv("TELEBIRR_RECIPIENT_NAME", "Tsegaye Car Lottery").strip()
 CBE_ACCOUNT_NUMBER = os.getenv("CBE_ACCOUNT_NUMBER", "1000482910457").strip()
-CBE_RECIPIENT_NAME = os.getenv("CBE_RECIPIENT_NAME", "Yoni Car Ekub PLC").strip()
+CBE_RECIPIENT_NAME = os.getenv("CBE_RECIPIENT_NAME", "Tsegaye Car Lottery").strip()
 
 RECEIPTS_DIR = (BASE_DIR / "uploads" / "receipts").resolve()
 MAX_RECEIPT_SIZE_BYTES = 10 * 1024 * 1024
@@ -214,7 +214,7 @@ def _dispatch_ethio_sms_receipt(order: dict[str, Any]) -> dict[str, Any]:
     car_name = str(order.get("carName", ""))
     total_paid = int(order.get("totalPaidEtb", 0))
     message_text = (
-        f"Yoni Car Ekub: Payment PAID via Telebirr ({telebirr_ref}). "
+        f"Tsegaye Car Lottery: Payment PAID via Telebirr ({telebirr_ref}). "
         f"Ticket ID(s): {', '.join(ticket_ids)} | "
         f"Numbers: {', '.join(combos)} | "
         f"Vehicle: {car_name} | Paid: {total_paid:,} ETB."
@@ -1446,7 +1446,11 @@ def customer_home(
 
     raw_section = (request.query_params.get("section") or "").strip().lower()
     section = SECTION_ALIASES.get(raw_section, raw_section)
-    active_section = section if section in VALID_SECTIONS else None
+    active_section = (
+        section
+        if section in VALID_SECTIONS and section != "lotteries"
+        else None
+    )
     unauthorized = request.query_params.get("unauthorized") == "1"
 
     db = store.get_all()
@@ -3065,7 +3069,7 @@ def lock_draw_pool(request: Request, payload: DrawPoolLockPayload):
 def get_telebirr_config():
     return {
         "sandboxMode": _is_telebirr_sandbox_effective(),
-        "merchantName": "Yoni Car Ekub PLC",
+        "merchantName": "Tsegaye Car Lottery",
         "gatewayMode": "SANDBOX" if _is_telebirr_sandbox_effective() else "LIVE",
         "receivingAccounts": _get_receiving_accounts(),
     }
@@ -3923,7 +3927,7 @@ def export_lottery_participants_csv(lottery_id: str, request: Request):
         content=csv_body.encode("utf-8"),
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="yoni-car-ekub-{safe_slug}-participants.csv"',
+            "Content-Disposition": f'attachment; filename="tsegaye-car-lottery-{safe_slug}-participants.csv"',
         },
     )
 

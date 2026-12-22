@@ -1,1 +1,1 @@
-# Yoni Car Ekub FastAPI Package
+# Tsegaye Car Lottery FastAPI Package
