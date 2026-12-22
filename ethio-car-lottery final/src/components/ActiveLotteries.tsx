@@ -100,6 +100,10 @@ function LotteryCard({
 }) {
   const [imgError, setImgError] = useState(false);
   const t = TRANSLATIONS[lang].lotteries;
+  const nav = TRANSLATIONS[lang].nav;
+  const drawClosed =
+    lottery.status !== 'active' ||
+    (lottery.drawDateIso && Date.parse(lottery.drawDateIso) <= Date.now());
 
   const totalTickets = Math.min(lottery.totalTickets, MAX_PARTICIPANTS_PER_LOTTERY);
   const ticketsRemaining = Math.max(0, totalTickets - lottery.ticketsSold);
@@ -270,9 +274,10 @@ function LotteryCard({
           <button
             type="button"
             onClick={() => onJoinRaffle(lottery)}
-            className="inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            disabled={drawClosed}
+            className="inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 px-5 py-2.5 text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
-            {t.joinRaffle}
+            {nav.buyTicket}
           </button>
         </div>
       </div>

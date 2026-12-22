@@ -149,7 +149,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
   const [telegramNotice, setTelegramNotice] = useState('');
 
   const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
-  const [targetQty, setTargetQty] = useState<number>(1);
+  const [targetQty, setTargetQty] = useState<number>(0);
   const [gridFilter, setGridFilter] = useState<GridFilter>('all');
   const [ticketSearchInput, setTicketSearchInput] = useState<string>('');
   const [endingDigitFilter, setEndingDigitFilter] = useState<string>('');
@@ -263,7 +263,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
       setReservationSeconds(600);
       setConfirmedRecord(null);
       setSelectedTickets([]);
-      setTargetQty(1);
+      setTargetQty(0);
       setGridFilter('all');
       setTicketSearchInput('');
       setEndingDigitFilter('');
@@ -515,11 +515,29 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
       setErrorMsg(t.capReachedErr);
       return;
     }
-    const nextQty = Math.max(1, Math.min(maxAllowedQty, targetQty + delta));
-    setTargetQty(nextQty);
-    if (selectedTickets.length > nextQty) {
-      setSelectedTickets((prev) => prev.slice(0, nextQty));
+    if (delta < 0) {
+      setSelectedTickets((prev) => {
+        const next = prev.slice(0, -1);
+        setTargetQty(Math.max(0, next.length));
+        return next;
+      });
+      return;
     }
+
+    const availableItems = ticketCatalog.filter((item) => item.status === 'available');
+    if (availableItems.length === 0) {
+      setErrorMsg(t.notEnoughAvailableErr);
+      return;
+    }
+    const pool = [...availableItems];
+    const randomItem = pool[Math.floor(Math.random() * pool.length)];
+    if (!randomItem) return;
+    setSelectedTickets((prev) => {
+      if (prev.includes(randomItem.combination)) return prev;
+      const next = [...prev, randomItem.combination];
+      setTargetQty(next.length);
+      return next;
+    });
   };
 
   const handleToggleGridTicket = (item: {
@@ -536,7 +554,11 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
     }
     setErrorMsg('');
     if (selectedTickets.includes(item.combination)) {
-      setSelectedTickets((prev) => prev.filter((c) => c !== item.combination));
+      setSelectedTickets((prev) => {
+        const next = prev.filter((c) => c !== item.combination);
+        setTargetQty(next.length);
+        return next;
+      });
       return;
     }
     if (selectedTickets.length + 1 > remainingParticipantSlots) {
@@ -544,10 +566,11 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
       return;
     }
     const nextLen = selectedTickets.length + 1;
-    setSelectedTickets((prev) => [...prev, item.combination]);
-    if (nextLen > targetQty) {
-      setTargetQty(nextLen);
-    }
+    setSelectedTickets((prev) => {
+      const next = [...prev, item.combination];
+      setTargetQty(next.length);
+      return next;
+    });
   };
 
   const handleQuickPick = (overrideCount?: number) => {
@@ -821,6 +844,10 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
             </p>
           </div>
 
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
+            {qty} Tickets • {formatCurrency(subtotal, lang)}
+          </div>
+
           <button
             type="button"
             onClick={onClose}
@@ -1011,7 +1038,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleAdjustQty(-1)}
-                          disabled={targetQty <= 1}
+                          disabled={targetQty <= 0}
                           aria-label={t.decreaseQty}
                           className="flex h-11 w-11 items-center justify-center text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer"
                         >
@@ -1042,9 +1069,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                         className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <Dices className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          Pick a Lucky Number for Me
-                        </span>
+                        <span>{lang === 'am' ? 'ዘፈቀደ አንድ ትኬት ምረጥ' : lang === 'om' ? 'Tikeetii Saffisaa/Shuffle' : 'Shuffle / Quick Pick'}</span>
                       </button>
 
                       <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#11151B] p-0.5 text-xs">

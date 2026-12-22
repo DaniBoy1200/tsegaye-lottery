@@ -354,6 +354,13 @@
       if (!iso) return;
       var diff = new Date(iso).getTime() - now;
       if (isNaN(diff) || diff <= 0) {
+        document.querySelectorAll('[data-open-checkout][data-draw-date]').forEach(function (button) {
+          var drawDate = button.getAttribute('data-draw-date');
+          if (drawDate && new Date(drawDate).getTime() <= now) {
+            button.disabled = true;
+            button.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+        });
         if (timeParts.length) {
           timeParts.forEach(function (part) { part.textContent = '--'; });
           var unitsEl = wrap.querySelector('.customer-countdown-units');
@@ -370,6 +377,13 @@
       var hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       var mins = Math.floor((diff / (1000 * 60)) % 60);
       var secs = Math.floor((diff / 1000) % 60);
+      document.querySelectorAll('[data-open-checkout][data-draw-date]').forEach(function (button) {
+        var drawDate = button.getAttribute('data-draw-date');
+        if (drawDate && new Date(drawDate).getTime() > now) {
+          button.disabled = false;
+          button.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      });
       var pad = function (n) {
         return String(n).padStart(2, '0');
       };
@@ -859,7 +873,7 @@
     lottery: lotteries[0] || null,
     step: 'details',
     selectedTickets: [],
-    targetQty: 1,
+    targetQty: 0,
     gridFilter: 'all',
     exactSearch: '',
     digitSuffix: 'all',
@@ -1068,7 +1082,8 @@
   function syncStepperAndFilterUI() {
     var maxQty = getMaxAllowedQty(checkoutState.lottery);
     if (checkoutState.targetQty > maxQty) checkoutState.targetQty = maxQty;
-    if (checkoutState.targetQty < 1) checkoutState.targetQty = 1;
+    if (checkoutState.targetQty < 0) checkoutState.targetQty = 0;
+    checkoutState.targetQty = checkoutState.selectedTickets.length;
 
     var qtyValEl = document.getElementById('qty-value');
     var minusBtn = document.getElementById('qty-minus-btn');
@@ -1077,13 +1092,19 @@
     var desktopMinusBtn = document.getElementById('desktop-qty-minus-btn');
     var desktopPlusBtn = document.getElementById('desktop-qty-plus-btn');
     var quickPickLabel = document.getElementById('quick-pick-label');
+    var modalQtyVal = document.getElementById('modal-qty-value');
+    var modalMinus = document.getElementById('modal-qty-minus-btn');
+    var modalPlus = document.getElementById('modal-qty-plus-btn');
 
     if (qtyValEl) qtyValEl.textContent = String(checkoutState.targetQty);
-    if (minusBtn) minusBtn.disabled = checkoutState.targetQty <= 1;
+    if (minusBtn) minusBtn.disabled = checkoutState.targetQty <= 0;
     if (plusBtn) plusBtn.disabled = checkoutState.targetQty >= maxQty;
     if (desktopQtyValEl) desktopQtyValEl.textContent = String(checkoutState.targetQty);
-    if (desktopMinusBtn) desktopMinusBtn.disabled = checkoutState.targetQty <= 1;
+    if (desktopMinusBtn) desktopMinusBtn.disabled = checkoutState.targetQty <= 0;
     if (desktopPlusBtn) desktopPlusBtn.disabled = checkoutState.targetQty >= maxQty;
+    if (modalQtyVal) modalQtyVal.textContent = String(checkoutState.targetQty);
+    if (modalMinus) modalMinus.disabled = checkoutState.targetQty <= 0;
+    if (modalPlus) modalPlus.disabled = checkoutState.targetQty >= maxQty;
     if (quickPickLabel) {
       quickPickLabel.textContent = co.quickPickBtn || 'Quick Pick';
     }
@@ -1127,11 +1148,8 @@
     var idx = checkoutState.selectedTickets.indexOf(item.combination);
     if (idx !== -1) {
       checkoutState.selectedTickets.splice(idx, 1);
+      checkoutState.targetQty = checkoutState.selectedTickets.length;
       renderTicketGridAndSummary();
-      return;
-    }
-    if (checkoutState.selectedTickets.length >= checkoutState.targetQty) {
-      showCheckoutError('You selected the requested number of tickets. Increase quantity to add another.');
       return;
     }
     var remaining = getLotteryRemainingSlots(checkoutState.lottery);
@@ -1140,9 +1158,7 @@
       return;
     }
     checkoutState.selectedTickets.push(item.combination);
-    if (checkoutState.selectedTickets.length > checkoutState.targetQty) {
-      checkoutState.targetQty = checkoutState.selectedTickets.length;
-    }
+    checkoutState.targetQty = checkoutState.selectedTickets.length;
     renderTicketGridAndSummary();
   }
 
@@ -1434,7 +1450,7 @@
     checkoutState.lottery = lottery;
     if (changed && !preserveSelection) {
       checkoutState.selectedTickets = [];
-      checkoutState.targetQty = 1;
+      checkoutState.targetQty = 0;
       checkoutState.gridPage = 1;
       showCheckoutError('');
       if (lotterySelect) lotterySelect.value = lottery.id;
@@ -1830,6 +1846,12 @@
     }
     var step1SubEl = document.getElementById('step1-base-subtotal');
     if (step1SubEl) step1SubEl.textContent = formatCurrency(subtotal);
+    var modalSummaryEl = document.getElementById('modal-ticket-summary');
+    if (modalSummaryEl) {
+      modalSummaryEl.textContent =
+        qty + (qty === 1 ? ' Ticket • ' : ' Tickets • ') +
+        formatCurrency(subtotal);
+    }
     var priceBreakdownEl = document.getElementById('step1-ticket-price-breakdown');
     if (priceBreakdownEl) {
       priceBreakdownEl.textContent =
@@ -1942,7 +1964,7 @@
     checkoutState.lottery = found;
     if (changedLottery) {
       checkoutState.selectedTickets = [];
-      checkoutState.targetQty = 1;
+      checkoutState.targetQty = 0;
       checkoutState.gridPage = 1;
     }
     pickerReturnToLanding = Boolean(returnToLanding);
@@ -2033,7 +2055,7 @@
     checkoutState.lottery = found;
     if (!keepSelection) {
       checkoutState.selectedTickets = [];
-      checkoutState.targetQty = 1;
+      checkoutState.targetQty = 0;
     }
     checkoutState.gridFilter = 'all';
     checkoutState.exactSearch = '';
@@ -2214,7 +2236,7 @@
       if (found) {
         checkoutState.lottery = found;
         checkoutState.selectedTickets = [];
-        checkoutState.targetQty = 1;
+        checkoutState.targetQty = 0;
         checkoutState.gridPage = 1;
         checkoutState.showTicketPicker = true;
         updateHeaderSubtitle();
@@ -2240,19 +2262,36 @@
   function adjustTicketQty(delta) {
     if (!checkoutState.lottery) return;
     showCheckoutError('');
-    var remaining = getLotteryRemainingSlots(checkoutState.lottery);
-    if (remaining <= 0) {
-      showCheckoutError(co.capReachedErr || 'Maximum participant capacity (2,000) reached for this lottery.');
+    if (delta < 0) {
+      if (checkoutState.selectedTickets.length === 0) {
+        checkoutState.targetQty = 0;
+      } else {
+        checkoutState.selectedTickets = checkoutState.selectedTickets.slice(0, -1);
+        checkoutState.targetQty = checkoutState.selectedTickets.length;
+      }
+      renderTicketGridAndSummary();
       return;
     }
-    var maxQty = getMaxAllowedQty(checkoutState.lottery);
-    var nextQty = Math.max(1, Math.min(maxQty, checkoutState.targetQty + delta));
-    checkoutState.targetQty = nextQty;
-    if (checkoutState.selectedTickets.length > nextQty) {
-      checkoutState.selectedTickets = checkoutState.selectedTickets.slice(0, nextQty);
+    var catalog = buildTicketGridCatalog();
+    var available = catalog.filter(function (item) { return item.status === 'available'; });
+    if (available.length === 0) {
+      showCheckoutError(co.notEnoughAvailableErr || 'Not enough available tickets remain.');
+      return;
     }
+    var chosen = available[Math.floor(Math.random() * available.length)];
+    if (!checkoutState.selectedTickets.includes(chosen.combination)) {
+      checkoutState.selectedTickets.push(chosen.combination);
+    }
+    checkoutState.targetQty = checkoutState.selectedTickets.length;
     renderTicketGridAndSummary();
   }
+
+  var modalQtyMinusBtn = document.getElementById('modal-qty-minus-btn');
+  var modalQtyPlusBtn = document.getElementById('modal-qty-plus-btn');
+  var modalQuickPickBtn = document.getElementById('modal-quick-pick-btn');
+  if (modalQtyMinusBtn) modalQtyMinusBtn.addEventListener('click', function () { adjustTicketQty(-1); });
+  if (modalQtyPlusBtn) modalQtyPlusBtn.addEventListener('click', function () { adjustTicketQty(1); });
+  if (modalQuickPickBtn) modalQuickPickBtn.addEventListener('click', function () { runQuickPick(false); });
 
   if (qtyMinusBtn) qtyMinusBtn.addEventListener('click', function () { adjustTicketQty(-1); });
   if (qtyPlusBtn) qtyPlusBtn.addEventListener('click', function () { adjustTicketQty(1); });
@@ -2279,7 +2318,9 @@
     }
     var catalog = buildTicketGridCatalog();
     var maxQty = getMaxAllowedQty(checkoutState.lottery);
-    var desiredQty = Math.max(1, Math.min(checkoutState.targetQty, maxQty));
+    var desiredQty = checkoutState.selectedTickets.length > 0
+      ? Math.max(1, Math.min(checkoutState.targetQty, maxQty))
+      : 1;
     var baseSelection = replaceCurrent ? [] : checkoutState.selectedTickets.slice(0, desiredQty);
     var needed = desiredQty - baseSelection.length;
     var candidatePool = catalog.filter(function (item) {

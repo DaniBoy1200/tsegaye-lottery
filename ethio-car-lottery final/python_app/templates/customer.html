@@ -83,28 +83,10 @@
                 <span class="customer-muted-label">{{ t.lotteryPage.ticketPrice }}</span>
                 <strong id="featured-ticket-price">{{ format_currency(featured.ticketPriceEtb) }}</strong>
               </div>
-              <div class="customer-quantity-control" aria-label="{{ t.lotteryPage.quantity }}">
-                <button type="button" id="qty-minus-btn" aria-label="{{ t.lotteryPage.decreaseQuantity }}">−</button>
-                <span id="qty-value">1</span>
-                <button type="button" id="qty-plus-btn" aria-label="{{ t.lotteryPage.increaseQuantity }}">+</button>
-              </div>
-            </div>
-            <div class="customer-selected-row">
-              <span>{{ t.lotteryPage.selectedNumbers }}</span>
-              <div id="main-selected-numbers" class="customer-selected-pills"><span class="customer-empty-selection">{{ t.lotteryPage.chooseNumbers }}</span></div>
             </div>
             <div id="storefront-action-error" class="hidden customer-action-error" role="alert"></div>
-            <button type="button" id="open-number-picker-btn" class="customer-choose-button">
-              <span class="customer-step-bubble">5</span>
-              <span>{{ t.lotteryPage.chooseLuckyNumbers }}</span>
-            </button>
             <div class="customer-main-actions">
-              <button type="button" id="quick-pick-btn" class="customer-quick-pick-button">
-                <span aria-hidden="true">⚡</span>
-                <span id="quick-pick-label">{{ t.checkout.quickPickBtn }}</span>
-              </button>
-              <button type="button" class="customer-buy-button" data-open-checkout="{{ featured.id }}">
-                <span class="customer-step-bubble">7</span>
+              <button type="button" class="customer-buy-button" data-open-checkout="{{ featured.id }}" data-draw-date="{{ featured.drawDateIso }}">
                 <span>{{ t.lotteryPage.buyTicket }}</span>
               </button>
             </div>
@@ -204,37 +186,6 @@
           <div class="desktop-spec-item"><span class="desktop-spec-icon">{{ icon('users', 'h-4 w-4') }}</span><div><span>{{ t.lotteryPage.seats }}</span><strong id="desktop-spec-seats">{{ featured.seats|default(t.lotteryPage.notListed, true) }}</strong></div></div>
         </section>
 
-        <section class="desktop-entry-row" aria-label="Choose ticket numbers and review entry">
-          <div class="desktop-number-card">
-            <div class="desktop-card-heading">
-              <div><p class="desktop-overline">{{ t.lotteryPage.makeItYours }}</p><h2>{{ t.lotteryPage.chooseTicketNumbers }}</h2></div>
-              <div class="desktop-number-actions">
-                <button type="button" id="desktop-quick-pick-btn" class="desktop-text-button">{{ icon('dices', 'h-4 w-4') }} {{ t.lotteryPage.quickPick }}</button>
-                <button type="button" id="desktop-open-picker-btn" class="desktop-text-button">{{ t.lotteryPage.fullNumberGrid }} {{ icon('arrow-right', 'h-4 w-4') }}</button>
-              </div>
-            </div>
-            <p class="desktop-card-note">{{ t.lotteryPage.gridHint }}</p>
-            <div id="desktop-number-tiles" class="desktop-number-tiles" aria-label="{{ t.lotteryPage.chooseTicketNumbers }}"></div>
-            <div class="desktop-number-legend"><span><i class="is-selected"></i> {{ t.lotteryPage.selected }}</span><span><i class="is-available"></i> {{ t.lotteryPage.available }}</span></div>
-          </div>
-          <aside class="desktop-entry-summary">
-            <p class="desktop-overline">{{ t.lotteryPage.yourEntry }}</p>
-            <h2>{{ t.lotteryPage.entrySummary }}</h2>
-            <div class="desktop-summary-line"><span>{{ t.lotteryPage.selectedTickets }}</span><strong id="desktop-entry-count">0</strong></div>
-            <div class="desktop-summary-line"><span>{{ t.lotteryPage.pricePerTicket }}</span><strong id="desktop-entry-unit-price">{{ format_currency(featured.ticketPriceEtb) }}</strong></div>
-            <div class="desktop-quantity-row">
-              <span>{{ t.lotteryPage.ticketsToSelect }}</span>
-              <div class="customer-quantity-control" aria-label="{{ t.lotteryPage.quantity }}">
-                <button type="button" id="desktop-qty-minus-btn" aria-label="{{ t.lotteryPage.decreaseQuantity }}">−</button>
-                <span id="desktop-qty-value">1</span>
-                <button type="button" id="desktop-qty-plus-btn" aria-label="{{ t.lotteryPage.increaseQuantity }}">+</button>
-              </div>
-            </div>
-            <div id="desktop-selected-numbers" class="desktop-selected-numbers"><span>{{ t.lotteryPage.chooseLuckyPlaceholder }}</span></div>
-            <div class="desktop-summary-total"><span>{{ t.lotteryPage.total }}</span><strong id="desktop-entry-total">{{ format_currency(0) }}</strong></div>
-            <button type="button" id="desktop-proceed-btn" class="desktop-emerald-button">{{ t.lotteryPage.proceedToPayment }} {{ icon('arrow-right', 'h-4 w-4') }}</button>
-          </aside>
-        </section>
 
         <section class="desktop-info-grid" aria-label="Lottery information">
           <article class="desktop-info-card desktop-winner-card">
@@ -1888,6 +1839,19 @@
           </div>
 
           <div id="ticket-picker-panel" class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B0E] p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-slate-700 dark:text-zinc-300">{{ t.checkout.quantityLabel }}</span>
+                <div class="inline-flex items-center rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11151B] overflow-hidden">
+                  <button type="button" id="modal-qty-minus-btn" aria-label="{{ t.checkout.decreaseQty }}" class="flex h-11 w-11 items-center justify-center text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40">−</button>
+                  <span id="modal-qty-value" data-testid="ticket-qty-value" class="min-w-[2.5rem] text-center font-mono-tabular text-sm font-bold">0</span>
+                  <button type="button" id="modal-qty-plus-btn" aria-label="{{ t.checkout.increaseQty }}" class="flex h-11 w-11 items-center justify-center text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40">+</button>
+                </div>
+              </div>
+              <button type="button" id="modal-quick-pick-btn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-white">
+                ⚡ {{ 'ዘፈቀደ አንድ ትኬት ምረጥ' if lang == 'am' else ('Tikeetii Saffisaa / Shuffle' if lang == 'om' else 'Shuffle / Quick Pick') }}
+              </button>
+            </div>
             <div class="customer-ticket-legend" aria-label="Ticket grid legend">
               <div><span class="legend-swatch selected"></span><span>{{ t.checkout.legendSelected }}</span></div>
               <div><span class="legend-swatch pending"></span><span>{{ t.checkout.legendPending }}</span></div>
@@ -1965,6 +1929,9 @@
             </div>
           </div>
 
+          <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
+            <span id="modal-ticket-summary">0 Tickets • 0 {{ t.currency }}</span>
+          </div>
           <button type="submit" id="step1-continue-btn" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 min-h-[48px] px-5 py-3 text-sm font-semibold text-white transition-colors cursor-pointer">
             <span id="step1-continue-label">{{ t.checkout.continueNextBtn }}</span>
             {{ icon('arrow-right', 'h-4 w-4') }}
