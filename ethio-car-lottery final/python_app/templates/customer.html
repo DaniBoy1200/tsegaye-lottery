@@ -994,6 +994,89 @@
 
     {# 7. Customer Dashboard #}
     {% if not active_section or active_section == 'dashboard' %}
+    {% set is_cust_authed = customer_session and customer_session.authenticated and customer_session.customer %}
+    {% if is_cust_authed %}
+    <section id="dashboard" class="py-10 sm:py-14 bg-white dark:bg-[#0D1015]">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-6">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+          {{ 'የደንበኛ ዳሽቦርድ' if lang == 'am' else ('Daashboordii Maamilaa' if lang == 'om' else 'Customer Dashboard') }}
+        </h2>
+
+        <article class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#11151B] p-5">
+          <h3 class="mb-4 font-display text-lg font-bold text-slate-900 dark:text-white">
+            {{ 'የደንበኛ መረጃ' if lang == 'am' else ('Odeeffannoo Maamilaa' if lang == 'om' else 'Customer Information') }}
+          </h3>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'ሙሉ ስም' if lang == 'am' else ('Maqaa Guutuu' if lang == 'om' else 'Full Name') }}</dt><dd class="mt-1 font-semibold text-slate-900 dark:text-white">{{ customer_session.customer.participantName }}</dd></div>
+            <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'ስልክ ቁጥር' if lang == 'am' else ('Lakkoofsa Bilbilaa' if lang == 'om' else 'Phone Number') }}</dt><dd class="mt-1 font-mono font-semibold text-slate-900 dark:text-white">{{ customer_session.customer.phoneNumber }}</dd></div>
+            <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'መለያ መታወቂያ' if lang == 'am' else ('ID Herregaa' if lang == 'om' else 'Account ID') }}</dt><dd class="mt-1 font-mono text-slate-900 dark:text-white">{{ customer_session.customer.id }}</dd></div>
+          </dl>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#11151B] p-5">
+          <h3 class="mb-4 font-display text-lg font-bold text-slate-900 dark:text-white">
+            {{ 'የእኔ ትኬቶች' if lang == 'am' else ('Tikeetota Koo' if lang == 'om' else 'My Tickets') }}
+          </h3>
+          {% if orders|length == 0 %}
+          <p class="text-sm text-slate-500 dark:text-zinc-400">No tickets yet.</p>
+          {% else %}
+          <div class="space-y-3">
+            {% for rec in orders %}
+            {% set paid = rec.status in ['PAID', 'Confirmed', 'Draw Scheduled', 'Winner'] %}
+            {% set receipt_pending = rec.status == 'PENDING' and rec.receiptUrl %}
+            <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#090B0E] p-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p class="font-semibold text-slate-900 dark:text-white">{{ rec.carName }}</p>
+                  <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">{{ rec.drawDateDisplay }}</p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    {% for num in rec.ticketNumbers %}
+                    <span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">{{ num }}</span>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-2">
+                  <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' if paid else ('bg-amber-500/10 text-amber-700 dark:text-amber-300' if receipt_pending else 'bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300') }}">
+                    {{ ('የተረጋገጠ / ተከፍሏል' if lang == 'am' else ('Mirkanaa’e / Kaffalame' if lang == 'om' else 'Confirmed / Paid')) if paid else (('ማረጋገጫ በመጠባበቅ ላይ' if lang == 'am' else ('Mirkaneessa Eegaa Jira' if lang == 'om' else 'Pending Verification')) if receipt_pending else ('ተይዟል' if lang == 'am' else ('Qabamee' if lang == 'om' else 'Reserved'))) }}
+                  </span>
+                  {% if paid or receipt_pending %}
+                  <button type="button" onclick="document.getElementById('receipt-card-{{ rec.id }}').classList.toggle('hidden')" class="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    {{ 'ደረሰኝ ይመልከቱ' if lang == 'am' else ('Nagahee Ilaali' if lang == 'om' else 'View Receipt') }}
+                  </button>
+                  {% endif %}
+                </div>
+              </div>
+              {% if paid or receipt_pending %}
+              <div id="receipt-card-{{ rec.id }}" class="hidden mt-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#11151B] p-4">
+                {% if rec.receiptUrl %}
+                <img src="{{ rec.receiptUrl }}" alt="Payment receipt" class="mb-4 mx-auto max-h-72 rounded-xl border border-slate-200 dark:border-zinc-700 object-contain" />
+                {% endif %}
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'የክፍያ መንገድ' if lang == 'am' else ('Haala Kaffaltii' if lang == 'om' else 'Payment Method') }}</dt><dd class="mt-1 font-semibold">{{ rec.paymentChannel or 'Telebirr' }}</dd></div>
+                  <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'የግብይት ማጣቀሻ' if lang == 'am' else ('Wabii Daldalaa' if lang == 'om' else 'Transaction Reference') }}</dt><dd class="mt-1 font-mono">{{ rec.transactionRef or rec.telebirrRef or '-' }}</dd></div>
+                  <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'የተከፈለ መጠን' if lang == 'am' else ('Gatii Kaffalame' if lang == 'om' else 'Amount Paid') }}</dt><dd class="mt-1 font-mono font-bold text-emerald-600">{{ format_currency(rec.totalPaidEtb) }}</dd></div>
+                  <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'የክፍያ ቀን' if lang == 'am' else ('Guyyaa Kaffaltii' if lang == 'om' else 'Payment Date') }}</dt><dd class="mt-1">{{ rec.paidAt or rec.approvedAt or rec.purchasedAt }}</dd></div>
+                  <div class="sm:col-span-2"><dt class="text-slate-500 dark:text-zinc-400">{{ 'የትኬት ቁጥሮች' if lang == 'am' else ('Lakkoofsota Tikeetii' if lang == 'om' else 'Ticket Numbers') }}</dt><dd class="mt-1 font-mono">{{ rec.ticketNumbers|join(', ') }}</dd></div>
+                  <div class="sm:col-span-2"><dt class="text-slate-500 dark:text-zinc-400">{{ 'የክፍያ ሁኔታ' if lang == 'am' else ('Haala Kaffaltii' if lang == 'om' else 'Payment Status') }}</dt><dd class="mt-1 font-semibold">{{ 'የተረጋገጠ / ተከፍሏል' if lang == 'am' else ('Mirkanaa’e / Kaffalame' if lang == 'om' else 'Confirmed / Paid') if paid else ('ማረጋገጫ በመጠባበቅ ላይ' if lang == 'am' else ('Mirkaneessa Eegaa Jira' if lang == 'om' else 'Pending Verification')) }}</dd></div>
+                </dl>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  {% if rec.receiptUrl %}
+                  <a href="{{ rec.receiptUrl }}" download class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">{{ 'አውርድ' if lang == 'am' else ('Buufadhu' if lang == 'om' else 'Download') }}</a>
+                  {% endif %}
+                  <button type="button" onclick="window.print()" class="rounded-lg border border-slate-300 dark:border-zinc-700 px-4 py-2 text-sm font-semibold">{{ 'አትም' if lang == 'am' else ('Maxxansi' if lang == 'om' else 'Print') }}</button>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </article>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if false %}
     {% set paid_statuses = ['PAID', 'Confirmed', 'Draw Scheduled', 'Winner'] %}
     {% set total_tickets_count = namespace(val=0) %}
     {% set total_spent = namespace(val=0) %}
@@ -1436,6 +1519,7 @@
         </div>
       </div>
     </section>
+    {% endif %}
     {% endif %}
     {% endif %}
 
