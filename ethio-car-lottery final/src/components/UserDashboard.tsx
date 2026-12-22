@@ -108,6 +108,71 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const text = copy[lang];
   const orders = useMemo(() => customerTickets?.orders ?? [], [customerTickets?.orders]);
 
+  const ticketRows = useMemo(() => {
+    const rows: Array<{
+      key: string;
+      orderId: string;
+      lotteryId: string;
+      ticketNumber: string;
+      carName: string;
+      drawDateDisplay: string;
+      status: 'pending' | 'sold' | 'reserved';
+    }> = [];
+    const seen = new Set<string>();
+
+    for (const order of orders) {
+      const status: 'pending' | 'sold' | 'reserved' =
+        isPaidOrder(order) ? 'sold' : order.status === 'PENDING' ? 'pending' : 'reserved';
+      for (const number of order.ticketNumbers || []) {
+        const key = `${order.lotteryId}:${number}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          rows.push({
+            key,
+            orderId: order.id,
+            lotteryId: order.lotteryId,
+            ticketNumber: number,
+            carName: order.carName,
+            drawDateDisplay: order.drawDateDisplay,
+            status,
+          });
+        }
+      }
+    }
+
+    for (const entry of customerTickets?.pendingTickets ?? []) {
+      const key = `${entry.lotteryId}:${entry.ticketNumber}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        rows.push({
+          key,
+          orderId: entry.orderId,
+          lotteryId: entry.lotteryId,
+          ticketNumber: entry.ticketNumber,
+          carName: entry.carName,
+          drawDateDisplay: entry.drawDateDisplay,
+          status: 'pending',
+        });
+      }
+    }
+
+    for (const entry of customerTickets?.soldTickets ?? []) {
+      const key = `${entry.lotteryId}:${entry.ticketNumber}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push({
+        key,
+        orderId: entry.orderId,
+        lotteryId: entry.lotteryId,
+        ticketNumber: entry.ticketNumber,
+        carName: entry.carName,
+        drawDateDisplay: entry.drawDateDisplay,
+        status: 'sold',
+      });
+    }
+    return rows;
+  }, [orders, customerTickets?.pendingTickets, customerTickets?.soldTickets]);
+
   if (!customerSession) {
     return (
       <section id="dashboard" className="py-16 bg-white dark:bg-[#0D1015]">
@@ -143,6 +208,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <div><dt className="text-slate-500 dark:text-zinc-400">{text.name}</dt><dd className="mt-1 font-semibold text-slate-900 dark:text-white">{customerSession.participantName}</dd></div>
             <div><dt className="text-slate-500 dark:text-zinc-400">{text.phone}</dt><dd className="mt-1 font-mono font-semibold text-slate-900 dark:text-white">{customerSession.phoneNumber}</dd></div>
             <div><dt className="text-slate-500 dark:text-zinc-400">{text.account}</dt><dd className="mt-1 font-mono text-slate-900 dark:text-white">{customerSession.id}</dd></div>
+            {customerSession.email && (
+              <div><dt className="text-slate-500 dark:text-zinc-400">{lang === 'am' ? 'ኢሜይል' : lang === 'om' ? 'Imeelii' : 'Email'}</dt><dd className="mt-1 text-slate-900 dark:text-white">{customerSession.email}</dd></div>
+            )}
           </dl>
         </article>
 
@@ -150,29 +218,28 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
             <Ticket className="h-5 w-5 text-emerald-500" /> {text.tickets}
           </h3>
-          {orders.length === 0 ? (
+          {ticketRows.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-zinc-400">No tickets yet.</p>
           ) : (
             <div className="space-y-3">
-              {orders.map((order) => {
-                const paid = isPaidOrder(order);
-                const receiptPending = order.status === 'PENDING' && Boolean(order.receiptUrl);
+              {ticketRows.map((row) => {
+                const order = orders.find((item) => item.id === row.orderId);
+                const paid = row.status === 'sold';
+                const receiptPending = row.status === 'pending' && Boolean(order?.receiptUrl);
                 return (
                   <div key={order.id} className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#090B0E] p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-white">{order.carName}</p>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{order.drawDateDisplay}</p>
+                        <p className="font-semibold text-slate-900 dark:text-white">{row.carName}</p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{row.drawDateDisplay}</p>
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {order.ticketNumbers.map((number) => (
-                            <span
-                              key={number}
-                              data-status={paid ? 'sold' : receiptPending ? 'pending' : 'available'}
-                              className="rounded-md border px-2 py-1 font-mono text-xs font-bold"
-                            >
-                              {number}
-                            </span>
-                          ))}
+                          <span
+                            key={row.key}
+                            data-status={paid ? 'sold' : receiptPending ? 'pending' : 'available'}
+                            className="rounded-md border px-2 py-1 font-mono text-xs font-bold"
+                          >
+                            #{row.ticketNumber.replace(/^#/, '')}
+                          </span>
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-2">
@@ -180,11 +247,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           {paid ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
                           {paid ? text.paid : receiptPending ? text.pending : text.reserved}
                         </span>
-                        {isReceiptAvailable(order) ? (
+                        {order && isReceiptAvailable(order) ? (
                           <button type="button" onClick={() => setReceiptOrder(order)} className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                             <ReceiptText className="h-3.5 w-3.5" /> {text.viewReceipt}
                           </button>
-                        ) : onOpenTelebirrCheckout ? (
+                        ) : !paid && onOpenTelebirrCheckout && order ? (
                           <button type="button" onClick={() => onOpenTelebirrCheckout(order.id)} className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             {text.unpaid}
                           </button>

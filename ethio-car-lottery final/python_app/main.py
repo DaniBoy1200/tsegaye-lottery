@@ -759,6 +759,7 @@ def _sanitize_participant(participant: dict[str, Any]) -> dict[str, Any]:
         "compactPhone": participant.get("compactPhone", ""),
         "maskedPhone": participant.get("maskedPhone", ""),
         "participantName": participant.get("participantName", ""),
+        "email": participant.get("email", ""),
         "location": participant.get("location", ""),
         "country": participant.get("country", ""),
         "region": participant.get("region", ""),
@@ -813,8 +814,27 @@ def _customer_messages_for_phone(db: dict[str, Any], compact_phone: str) -> list
 
 
 def _build_customer_tickets_payload(db: dict[str, Any], compact_phone: str) -> dict[str, Any]:
+    participant = next(
+        (
+            p for p in db.get("participants", [])
+            if normalize_phone_key(p.get("compactPhone") or p.get("phoneNumber")) == compact_phone
+        ),
+        {},
+    )
+    participant_id = str(participant.get("id") or "").strip()
+    participant_email = str(participant.get("email") or "").strip().lower()
+
+    def order_belongs_to_customer(order: dict[str, Any]) -> bool:
+        if normalize_phone_key(order.get("phoneNumber")) == compact_phone:
+            return True
+        if participant_id and str(order.get("participantId") or order.get("userId") or "").strip() == participant_id:
+            return True
+        order_email = str(order.get("email") or order.get("customerEmail") or "").strip().lower()
+        return bool(participant_email and order_email and order_email == participant_email)
+
     matched_orders = [
-        o for o in db.get("orders", []) if normalize_phone_key(o.get("phoneNumber")) == compact_phone
+        o for o in db.get("orders", [])
+        if isinstance(o, dict) and order_belongs_to_customer(o)
     ]
     pending_tickets: list[dict[str, Any]] = []
     sold_tickets: list[dict[str, Any]] = []

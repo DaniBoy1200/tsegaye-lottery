@@ -37,6 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const sectionHref = (section: string) => `/?section=${section}&lang=${lang}`;
 
   const navLinks = [
+    { id: null, label: lang === 'am' ? 'መነሻ' : lang === 'om' ? 'Fuula Jalqabaa' : 'Home' },
     { id: 'how-it-works', label: t.nav.howItWorks },
     { id: 'rules', label: t.nav.rules },
     { id: 'winners', label: t.nav.winners },
@@ -74,6 +75,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-zinc-300">
           {navLinks.map((link) => {
+            if (link.id === null) {
+              return (
+                <a
+                  key="home"
+                  href={`/?lang=${lang}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    onSelectSection(null);
+                  }}
+                  className="transition-colors whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-slate-900 dark:hover:text-white hover:border-emerald-500"
+                >
+                  {link.label}
+                </a>
+              );
+            }
             const isCurrent =
               activeSection === link.id ||
               (link.id === 'winners' && activeSection === 'live-draw');
@@ -200,7 +217,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] px-4 py-4 space-y-2">
-          {navLinks.map((link) => (
+          <a
+            href={`/?lang=${lang}`}
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileOpen(false);
+              onSelectSection(null);
+            }}
+            className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70"
+          >
+            {lang === 'am' ? 'መነሻ' : lang === 'om' ? 'Fuula Jalqabaa' : 'Home'}
+          </a>
+          {navLinks.filter((link) => link.id !== null).map((link) => (
             <a
               key={link.id}
               href={sectionHref(link.id)}

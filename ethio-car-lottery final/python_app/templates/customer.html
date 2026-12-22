@@ -1010,6 +1010,9 @@
             <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'ሙሉ ስም' if lang == 'am' else ('Maqaa Guutuu' if lang == 'om' else 'Full Name') }}</dt><dd class="mt-1 font-semibold text-slate-900 dark:text-white">{{ customer_session.customer.participantName }}</dd></div>
             <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'ስልክ ቁጥር' if lang == 'am' else ('Lakkoofsa Bilbilaa' if lang == 'om' else 'Phone Number') }}</dt><dd class="mt-1 font-mono font-semibold text-slate-900 dark:text-white">{{ customer_session.customer.phoneNumber }}</dd></div>
             <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'መለያ መታወቂያ' if lang == 'am' else ('ID Herregaa' if lang == 'om' else 'Account ID') }}</dt><dd class="mt-1 font-mono text-slate-900 dark:text-white">{{ customer_session.customer.id }}</dd></div>
+            {% if customer_session.customer.email %}
+            <div><dt class="text-slate-500 dark:text-zinc-400">{{ 'ኢሜይል' if lang == 'am' else ('Imeelii' if lang == 'om' else 'Email') }}</dt><dd class="mt-1 text-slate-900 dark:text-white">{{ customer_session.customer.email }}</dd></div>
+            {% endif %}
           </dl>
         </article>
 

@@ -277,6 +277,7 @@ export interface VerifiedParticipantEntry {
 export interface CustomerProfile {
   id: string;
   phoneNumber: string;
+  email?: string;
   compactPhone?: string;
   maskedPhone: string;
   participantName: string;

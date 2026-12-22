@@ -19,6 +19,7 @@
 
     <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-zinc-300">
       {% set nav_links = [
+        ('home', 'መነሻ' if lang == 'am' else ('Fuula Jalqabaa' if lang == 'om' else 'Home')),
         ('how-it-works', t.nav.howItWorks),
         ('rules', t.nav.rules),
         ('winners', t.nav.winners),
@@ -27,6 +28,9 @@
         ('contact', t.nav.contact),
       ] %}
       {% for sec_id, sec_label in nav_links %}
+        {% if sec_id == 'home' %}
+          <a href="/?lang={{ lang }}" data-nav-section="home" class="transition-colors whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:text-slate-900 dark:hover:text-white hover:border-emerald-500">{{ sec_label }}</a>
+        {% else %}
         {% set is_nav_active = (active_section == sec_id) or (sec_id == 'winners' and active_section == 'live-draw') %}
         <a
           href="/?section={{ sec_id }}&lang={{ lang }}"
@@ -35,6 +39,7 @@
         >
           {{ sec_label }}
         </a>
+        {% endif %}
       {% endfor %}
     </nav>
 
@@ -130,7 +135,11 @@
   </div>
 
   <div id="mobile-menu-drawer" class="hidden lg:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] px-4 py-4 space-y-2">
+    <a href="/?lang={{ lang }}" data-nav-section="home" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70">
+      {{ 'መነሻ' if lang == 'am' else ('Fuula Jalqabaa' if lang == 'om' else 'Home') }}
+    </a>
     {% for sec_id, sec_label in nav_links %}
+      {% if sec_id != 'home' %}
       <a
         href="/?section={{ sec_id }}&lang={{ lang }}"
         data-nav-section="{{ sec_id }}"
@@ -138,6 +147,7 @@
       >
         {{ sec_label }}
       </a>
+      {% endif %}
     {% endfor %}
 
     <button
