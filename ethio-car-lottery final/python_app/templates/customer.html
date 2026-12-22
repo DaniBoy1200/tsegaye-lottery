@@ -976,7 +976,7 @@
     {% set is_cust_authed = customer_session and customer_session.authenticated and customer_session.customer %}
     {% if is_cust_authed %}
     <section id="dashboard" class="py-10 sm:py-14 bg-white dark:bg-[#0D1015]">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-6">
+      <div class="mx-auto w-full max-w-5xl px-3 sm:px-6 space-y-6">
         <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
           {{ 'የደንበኛ ዳሽቦርድ' if lang == 'am' else ('Daashboordii Maamilaa' if lang == 'om' else 'Customer Dashboard') }}
         </h2>

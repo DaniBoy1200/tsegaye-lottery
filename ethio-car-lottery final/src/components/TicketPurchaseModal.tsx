@@ -779,15 +779,15 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="purchase-modal-title"
     >
-      <div className="relative w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl overflow-hidden my-auto">
+      <div className="relative w-full max-w-2xl max-h-[96vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl my-auto">
         <div className="h-[3px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600" />
 
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-3 sm:px-6 py-3 sm:py-4">
           <div>
             <button
               type="button"
@@ -1220,7 +1220,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                       {t.noTicketsMatchFilter}
                     </div>
                   ) : (
-                  <div className="grid grid-cols-5 md:grid-cols-8 xl:grid-cols-12 gap-2.5 max-h-56 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 xl:grid-cols-12 gap-2 sm:gap-2.5 max-h-56 overflow-y-auto pr-1">
                     {pagedGridItems.map((item) => {
                       const isSelected = item.status === 'selected';
                       const isPending = item.status === 'pending';
@@ -1260,7 +1260,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                               ? t.soldTicketErr
                               : `#${item.ticketNumber}`
                           }
-                          className={`min-h-[52px] rounded-lg border px-2.5 py-2 text-left transition-colors flex items-center justify-between gap-1.5 ${tileClasses}`}
+                          className={`min-h-[42px] sm:min-h-[52px] rounded-lg border px-1.5 sm:px-2.5 py-2 text-left transition-colors flex items-center justify-between gap-1.5 ${tileClasses}`}
                         >
                           <span
                             className={`font-mono-tabular text-sm font-bold ${
