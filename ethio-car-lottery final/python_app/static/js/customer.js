@@ -2779,7 +2779,7 @@
     confirmedDashBtn.addEventListener('click', function () {
       closeCheckout();
       if (boot.activeSection && boot.activeSection !== 'dashboard') {
-        window.location.href = '/lotteries?section=dashboard&lang=' + lang;
+        window.location.href = '/?section=dashboard&lang=' + lang;
       } else {
         var dash = document.getElementById('dashboard');
         if (dash) dash.scrollIntoView({ behavior: 'smooth' });
@@ -3649,7 +3649,7 @@
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.location.href = '/lotteries?section=dashboard&lang=' + lang;
+        window.location.href = '/?section=dashboard&lang=' + lang;
       }
     });
   });
@@ -3663,7 +3663,7 @@
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.location.href = '/lotteries?section=dashboard&lang=' + lang;
+        window.location.href = '/?section=dashboard&lang=' + lang;
       }
     });
   });

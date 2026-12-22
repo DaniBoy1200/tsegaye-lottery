@@ -16,7 +16,7 @@
           <h1 id="winners-title">{{ t.landing.winnersTitle }}</h1>
           <p>{{ t.landing.winnersDescription }}</p>
         </div>
-        <a class="home-secondary-button" href="/lotteries?section=winners&lang={{ lang }}">{{ t.landing.winnersButton }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
+        <a class="home-secondary-button" href="/?section=winners&lang={{ lang }}">{{ t.landing.winnersButton }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
       </section>
       <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="{{ t.nav.winners }}">
         {% for winner in winners %}

@@ -39,7 +39,7 @@
           <button type="button" data-toggle-lang="{{ opt.code }}" aria-label="{{ opt.label }}" aria-pressed="{{ 'true' if opt.code == lang else 'false' }}" class="{{ 'is-active' if opt.code == lang else '' }}">{{ opt.short }}</button>
           {% endfor %}
         </div>
-        <a class="home-top-buy" href="/lotteries?lang={{ lang }}">{{ t.nav.buyTicket }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
+        <a class="home-top-buy" href="/?lang={{ lang }}">{{ t.nav.buyTicket }}{{ icon('arrow-right', 'h-4 w-4') }}</a>
       </div>
     </header>
 

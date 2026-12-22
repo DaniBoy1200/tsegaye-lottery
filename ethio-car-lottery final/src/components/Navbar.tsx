@@ -41,6 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'rules', label: t.nav.rules },
     { id: 'winners', label: t.nav.winners },
     { id: 'dashboard', label: t.nav.dashboard },
+    { id: 'faq', label: t.nav.faq },
+    { id: 'contact', label: t.nav.contact },
   ];
 
   return (

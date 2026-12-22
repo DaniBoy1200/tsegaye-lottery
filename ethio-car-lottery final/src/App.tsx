@@ -893,6 +893,22 @@ export default function App() {
   }, []);
 
   const handleSelectSection = (sectionId: string | null) => {
+    if (sectionId?.toLowerCase() === 'dashboard' && (isAdmin || isDelegatedAdmin)) {
+      setPortalRoute('admin');
+      setRoleView('admin');
+      setActiveSection(null);
+      window.history.pushState({}, '', `/?portal=admin&lang=${lang}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (sectionId?.toLowerCase() === 'dashboard' && isCompanyOperator) {
+      setPortalRoute('company');
+      setRoleView('company');
+      setActiveSection(null);
+      window.history.pushState({}, '', `/?portal=company&lang=${lang}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const normalized = sectionId
       ? SECTION_ALIASES[sectionId.toLowerCase()] || sectionId.toLowerCase()
       : null;
@@ -926,13 +942,13 @@ export default function App() {
   };
 
   const handleBackNavigation = () => {
-    if (window.history.length > 1) {
+    if (activeSection) {
       window.history.back();
       window.setTimeout(() => {
-        if (window.location.pathname !== '/' && !window.location.pathname.includes('/')) {
+        if (window.location.search.includes('section=') && window.location.pathname === '/') {
           returnToCustomerPage();
         }
-      }, 100);
+      }, 150);
       return;
     }
     returnToCustomerPage();

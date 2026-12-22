@@ -5,7 +5,7 @@
   <div class="nav-header-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
     <div class="nav-brand flex items-center gap-3 shrink-0">
       <a
-        href="/lotteries?lang={{ lang }}"
+        href="/?lang={{ lang }}"
         class="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         aria-label="{{ t.brand }}"
       >
@@ -29,7 +29,7 @@
       {% for sec_id, sec_label in nav_links %}
         {% set is_nav_active = (active_section == sec_id) or (sec_id == 'winners' and active_section == 'live-draw') %}
         <a
-          href="/lotteries?section={{ sec_id }}&lang={{ lang }}"
+          href="/?section={{ sec_id }}&lang={{ lang }}"
           data-nav-section="{{ sec_id }}"
           class="transition-colors whitespace-nowrap shrink-0 py-1 border-b {{ 'text-emerald-600 dark:text-emerald-400 border-emerald-500 font-semibold' if is_nav_active else 'border-transparent hover:text-slate-900 dark:hover:text-white hover:border-emerald-500' }}"
         >
@@ -132,7 +132,7 @@
   <div id="mobile-menu-drawer" class="hidden lg:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1015] px-4 py-4 space-y-2">
     {% for sec_id, sec_label in nav_links %}
       <a
-        href="/lotteries?section={{ sec_id }}&lang={{ lang }}"
+        href="/?section={{ sec_id }}&lang={{ lang }}"
         data-nav-section="{{ sec_id }}"
         class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70"
       >
