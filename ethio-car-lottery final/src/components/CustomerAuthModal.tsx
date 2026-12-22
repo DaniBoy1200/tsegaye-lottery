@@ -204,12 +204,13 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
   return (
     <div
+      id="customer-auth-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="customer-auth-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex min-h-dvh items-start justify-center overflow-y-auto overscroll-contain bg-black/75 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] px-3 backdrop-blur-sm sm:items-center sm:p-4"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#11151B] shadow-2xl overflow-hidden my-auto">
+      <div className="relative my-auto max-h-[94dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white pb-6 shadow-2xl dark:border-zinc-800 dark:bg-[#11151B] sm:max-h-[90dvh]">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-6 py-4 bg-slate-50 dark:bg-[#0D1015]">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
@@ -241,7 +242,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="space-y-3 p-4 pb-6 sm:p-6 sm:space-y-5">
           {promptNotice && (
             <div
               role="status"
@@ -323,7 +324,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-4">
             {tab === 'register' && (
               <div>
                 <label
@@ -483,6 +484,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
               )}
             </div>
 
+            <div className="sticky bottom-0 z-10 -mx-4 px-4 pt-3 pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:mx-0 sm:px-0">
             <button
               type="submit"
               disabled={isLoading}
@@ -497,6 +499,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 <span>{tab === 'login' ? t.loginBtn : t.registerBtn}</span>
               )}
             </button>
+            </div>
           </form>
         </div>
       </div>

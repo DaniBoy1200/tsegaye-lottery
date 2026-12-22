@@ -1962,6 +1962,19 @@
       checkoutState.selectedTickets = [];
       checkoutState.targetQty = 0;
       checkoutState.gridPage = 1;
+      try {
+        var pendingLotteryId = window.sessionStorage.getItem(pendingCheckoutStorageKey);
+        var pendingTicketsRaw = window.sessionStorage.getItem('tsegaye_pending_tickets');
+        var pendingTickets = pendingTicketsRaw ? JSON.parse(pendingTicketsRaw) : [];
+        if (
+          pendingLotteryId === found.id &&
+          Array.isArray(pendingTickets) &&
+          pendingTickets.length > 0
+        ) {
+          checkoutState.selectedTickets = pendingTickets;
+          checkoutState.targetQty = pendingTickets.length;
+        }
+      } catch (_) {}
     }
     pickerReturnToLanding = Boolean(returnToLanding);
     pickerContinueToCheckout = Boolean(continueToCheckout);

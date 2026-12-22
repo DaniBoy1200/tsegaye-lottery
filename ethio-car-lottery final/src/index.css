@@ -301,6 +301,26 @@ html[lang="am"] p {
   }
 }
 
+@media (max-width: 639px) {
+  #customer-auth-modal form {
+    gap: 0.625rem;
+  }
+
+  #customer-auth-modal form > div:not(.sticky) {
+    margin-top: 0;
+  }
+
+  #customer-auth-modal input {
+    min-height: 44px !important;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+
+  #customer-auth-modal [role="tablist"] {
+    margin-bottom: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
