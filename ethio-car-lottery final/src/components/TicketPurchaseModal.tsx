@@ -248,22 +248,25 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
   const prevIsOpenRef = useRef(false);
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      if (!customerSession) {
-        onRequireAuth?.(lottery || undefined);
-        return;
-      }
       setStep('details');
-      setParticipantName(customerSession.participantName || customerSession.fullName || '');
-      setCountry(customerSession.country || 'Ethiopia');
-      setPhoneInput(customerSession.phoneNumber || customerSession.phone || '+251 911 482 910');
+      setParticipantName(customerSession?.participantName || customerSession?.fullName || '');
+      setCountry(customerSession?.country || 'Ethiopia');
+      setPhoneInput(customerSession?.phoneNumber || customerSession?.phone || '+251 911 482 910');
       setRegistrationToken('');
       setErrorMsg('');
       setTelegramNotice('');
       setIsLoading(false);
       setReservationSeconds(600);
       setConfirmedRecord(null);
-      setSelectedTickets([]);
-      setTargetQty(0);
+      let restored: string[] = [];
+      try {
+        const raw = window.sessionStorage.getItem('tsegaye_pending_tickets');
+        restored = raw ? JSON.parse(raw) : [];
+      } catch {
+        restored = [];
+      }
+      setSelectedTickets(Array.isArray(restored) ? restored : []);
+      setTargetQty(Array.isArray(restored) ? restored.length : 0);
       setGridFilter('all');
       setTicketSearchInput('');
       setEndingDigitFilter('');
@@ -429,7 +432,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
     return filteredGridItems.slice(start, start + GRID_PAGE_SIZE);
   }, [filteredGridItems, safeGridPage]);
 
-  if (!isOpen || !effectiveLottery || !customerSession) return null;
+  if (!isOpen || !effectiveLottery) return null;
 
   const effectiveParticipantCap = Math.min(
     effectiveLottery.totalTickets,
@@ -648,6 +651,19 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
     if (qty === 0) {
       setErrorMsg(t.selectTicketFirstErr);
       setShowTicketPicker(true);
+      return;
+    }
+    if (!customerSession) {
+      try {
+        window.sessionStorage.setItem('tsegaye_pending_tickets', JSON.stringify(selectedTickets));
+        window.sessionStorage.setItem(
+          'tsegaye_pending_lottery',
+          effectiveLottery.id
+        );
+      } catch {
+        // Continue to login even if storage is unavailable.
+      }
+      onRequireAuth?.(effectiveLottery);
       return;
     }
     const cleanName = participantName.trim();

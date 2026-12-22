@@ -345,7 +345,7 @@ export const ActiveLotteries: React.FC<ActiveLotteriesProps> = ({
       id="lotteries"
       className="py-16 sm:py-20 bg-slate-50 dark:bg-[#090B0E] border-b border-slate-200 dark:border-zinc-800/80"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[680px] px-3 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2">
@@ -465,7 +465,7 @@ export const ActiveLotteries: React.FC<ActiveLotteriesProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          <div className="mx-auto grid w-full max-w-[680px] grid-cols-1 gap-6">
             {filteredLotteries.map((lottery) => (
               <LotteryCard
                 key={lottery.id}

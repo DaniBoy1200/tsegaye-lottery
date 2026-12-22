@@ -445,7 +445,7 @@
           </button>
         </div>
 
-        <div id="lottery-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+        <div id="lottery-cards-grid" class="mx-auto grid w-full max-w-[680px] grid-cols-1 gap-6 px-3 sm:px-0">
           {% for car in lotteries %}
           {% set remaining = [0, car.totalTickets - car.ticketsSold]|max %}
           {% set pct = [100, ((car.ticketsSold / (car.totalTickets or 1)) * 100)|round(1)]|min %}

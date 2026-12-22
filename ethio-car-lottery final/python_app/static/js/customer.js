@@ -1995,6 +1995,13 @@
   if (pickerDoneBtn) {
     pickerDoneBtn.addEventListener('click', function () {
       var pickerError = document.getElementById('number-picker-error');
+      if (checkoutState.selectedTickets.length === 0) {
+        if (pickerError) {
+          pickerError.textContent = co.selectTicketFirstErr || 'Please select at least 1 ticket.';
+          pickerError.classList.remove('hidden');
+        }
+        return;
+      }
       if (checkoutState.selectedTickets.length !== checkoutState.targetQty) {
         if (pickerError) {
           pickerError.textContent = 'Select exactly ' + checkoutState.targetQty +
@@ -2013,7 +2020,15 @@
           checkoutState.holdInterval = null;
         }
       }
-      if (continueToCheckout) openCheckout(checkoutState.lottery && checkoutState.lottery.id);
+      if (continueToCheckout) {
+        try {
+          window.sessionStorage.setItem(
+            'tsegaye_pending_tickets',
+            JSON.stringify(checkoutState.selectedTickets)
+          );
+        } catch (_) {}
+        openCheckout(checkoutState.lottery && checkoutState.lottery.id);
+      }
     });
   }
   if (pickerShuffleBtn) {
@@ -2033,18 +2048,21 @@
       lotteries.find(function (l) {
         return l.id === lotteryId;
       }) || lotteries[0];
-    if (
-      !checkoutState.lottery ||
-      checkoutState.lottery.id !== found.id ||
-      checkoutState.selectedTickets.length !== checkoutState.targetQty
-    ) {
-      openNumberPicker(found.id, true, true);
-      return;
-    }
     var cust = customerSessionState && customerSessionState.authenticated ? customerSessionState.customer : null;
     if (!cust) {
-      pendingCheckoutLotteryId = found.id;
-      openAuthModal('login', (ca && ca.authRequiredNotice) || 'Please login or register to select and buy tickets.');
+      if (
+        checkoutState.lottery &&
+        checkoutState.lottery.id === found.id &&
+        checkoutState.selectedTickets.length > 0
+      ) {
+        pendingCheckoutLotteryId = found.id;
+        openAuthModal('login', (ca && ca.authRequiredNotice) || 'Please login or register to select and buy tickets.');
+      } else {
+        openNumberPicker(found.id, true, true);
+      }
+      try {
+        window.sessionStorage.setItem(pendingCheckoutStorageKey, found.id);
+      } catch (_) {}
       return;
     }
     var keepSelection = checkoutState.lottery && checkoutState.lottery.id === found.id;

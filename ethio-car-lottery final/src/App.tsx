@@ -680,15 +680,14 @@ export default function App() {
   const handleOpenCheckout = (lottery?: CarLottery) => {
     const targetLottery =
       lottery ?? publicVisibleLotteries[0] ?? effectiveLotteries[0] ?? null;
-    if (!customerSessionState.authenticated || !customerSessionState.customer) {
-      setPendingCheckoutLottery(targetLottery);
-      setAuthPromptNotice(t.customerAuth.authRequiredNotice);
-      setAuthModalTab('login');
-      setIsCheckoutOpen(false);
-      setIsAuthModalOpen(true);
-      return;
-    }
     setCheckoutLottery(targetLottery);
+    if (targetLottery) {
+      try {
+        window.sessionStorage.setItem('tsegaye_pending_lottery', targetLottery.id);
+      } catch {
+        // Continue even when storage is unavailable.
+      }
+    }
     setIsCheckoutOpen(true);
   };
 

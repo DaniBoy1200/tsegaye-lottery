@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         className="h-[2px] w-full bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600"
         aria-hidden="true"
       />
-      <div className="app-nav-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
+      <div className="app-nav-inner mx-auto flex max-w-[680px] items-center justify-between gap-4 px-3 sm:px-6 h-16">
         <div className="app-nav-brand flex items-center gap-3 shrink-0">
           <a
             href={`/?lang=${lang}`}
