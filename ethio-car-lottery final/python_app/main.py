@@ -488,6 +488,37 @@ def _build_pending_ticket_numbers_map(db: dict[str, Any]) -> dict[str, list[str]
     }
 
 
+def _build_official_published_winners(db: dict[str, Any]) -> list[dict[str, Any]]:
+    official_ticket_ids: set[str] = set()
+    published_lottery_ids: set[str] = set()
+
+    for lottery in db.get("lotteries", []):
+        if lottery.get("status") == "drawn":
+            published_lottery_ids.add(str(lottery.get("id") or ""))
+
+    latest_draw = db.get("latest_draw") or {}
+    if latest_draw.get("lotteryId") in published_lottery_ids:
+        for prize in latest_draw.get("prizeWinners", []) or []:
+            ticket_id = str(prize.get("winningTicketId") or "")
+            if ticket_id:
+                official_ticket_ids.add(ticket_id)
+
+    for prize in db.get("prizes", []) or []:
+        if (
+            str(prize.get("lotteryId") or "") in published_lottery_ids
+            and prize.get("winningTicketId")
+        ):
+            official_ticket_ids.add(str(prize["winningTicketId"]))
+
+    return [
+        winner
+        for winner in db.get("winners", []) or []
+        if str(winner.get("winningTicketId") or "") in official_ticket_ids
+        and winner.get("ticketNumber")
+        and str(winner.get("auditRef") or "").strip()
+    ]
+
+
 def _all_taken_combinations(db: dict[str, Any]) -> set[str]:
     taken: set[str] = set()
     for lottery in db.get("lotteries", []):
@@ -1418,7 +1449,7 @@ def winners_page(
         request,
         lang,
         "winners.html",
-        {"winners": db.get("winners", [])[:12]},
+        {"winners": _build_official_published_winners(db)},
     )
 
 
@@ -1499,7 +1530,7 @@ def customer_home(
         "taken_ticket_numbers_map": _build_taken_ticket_numbers_map(db),
         "pending_ticket_numbers_map": _build_pending_ticket_numbers_map(db),
         "live_draw_showcase": _build_live_draw_showcase(db),
-        "winners": db["winners"],
+        "winners": _build_official_published_winners(db),
         "audit_logs": db["audit_logs"],
         "prizes": _sanitize_prizes(db.get("prizes", [])),
         "draw_results": db.get("draw_results", []),
@@ -1923,7 +1954,7 @@ def admin_portal(
                 "taken_ticket_numbers_map": _build_taken_ticket_numbers_map(db),
                 "pending_ticket_numbers_map": _build_pending_ticket_numbers_map(db),
                 "live_draw_showcase": _build_live_draw_showcase(db),
-                "winners": db["winners"],
+                "winners": _build_official_published_winners(db),
                 "audit_logs": db["audit_logs"],
                 "prizes": _sanitize_prizes(db.get("prizes", [])),
                 "draw_results": db.get("draw_results", []),
@@ -2020,7 +2051,7 @@ def admin_portal(
             "lotteries": lotteries_with_inputs,
             "orders": admin_orders,
             "notification_members": _build_notification_members(db),
-            "winners": db["winners"],
+            "winners": _build_official_published_winners(db),
             "audit_logs": db["audit_logs"],
             "prizes": _sanitize_prizes(db.get("prizes", [])),
             "draw_results": db.get("draw_results", []),
@@ -2286,7 +2317,7 @@ def get_platform_state(request: Request, response: Response):
         ],
         "orders": customer_session.get("orders", []),
         "smsReceipts": sms_receipts,
-        "winners": db.get("winners", []),
+        "winners": _build_official_published_winners(db),
         "auditLogs": db.get("audit_logs", []),
         "prizes": _sanitize_prizes(db.get("prizes", [])),
         "drawResults": db.get("draw_results", []),

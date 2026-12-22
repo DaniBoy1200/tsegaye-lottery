@@ -1244,7 +1244,7 @@ export default function App() {
         return (
           <ActiveLotteries
             lang={lang}
-            lotteries={publicVisibleLotteries}
+            lotteries={effectiveLotteries}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
             onJoinRaffle={(lottery) => handleOpenCheckout(lottery)}
@@ -1263,6 +1263,7 @@ export default function App() {
             lang={lang}
             winners={effectiveWinners}
             orders={effectiveUserTickets}
+            lotteries={effectiveLotteries}
             prizes={prizes}
             drawResults={drawResults}
             officialDraw={latestDraw}

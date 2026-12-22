@@ -56,7 +56,9 @@
           </dl>
         </article>
         {% else %}
-        <p class="rounded-xl border border-zinc-800 bg-[#11151B] p-5 text-sm text-zinc-400">{{ t.liveDraw.waitingOperatorTitle }}</p>
+        <p class="rounded-xl border border-zinc-800 bg-[#11151B] p-5 text-sm text-zinc-400">
+          {% if lang == 'am' %}እስካሁን ኦፊሴላዊ የዕጣ አሸናፊዎች አልተለጠፉም። የቀጥታ ዕጣው ካለቀ በኋላ አሸናፊዎች እዚህ ይታያሉ።{% elif lang == 'om' %}Ammas mo’attonni carraa ifaa hin maxxanfamin. Carraan booda mo’attoonni kallattiin asitti mul’atu.{% else %}No official draw winners posted yet. Winners will appear here immediately after the live draw.{% endif %}
+        </p>
         {% endfor %}
       </section>
     </main>

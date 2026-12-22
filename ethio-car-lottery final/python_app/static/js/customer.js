@@ -1194,12 +1194,12 @@
       var isBlocked = isPending || isSold;
 
       var tileClasses = isSelected
-        ? 'border-amber-400 bg-amber-400 text-zinc-950 shadow-sm cursor-pointer'
+        ? 'border-emerald-500 bg-emerald-600 text-white shadow-sm cursor-pointer'
         : isPending
         ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300 opacity-85 cursor-not-allowed'
         : isSold
-        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 opacity-75 cursor-not-allowed'
-        : 'border-emerald-500/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/25 cursor-pointer';
+        ? 'border-red-600/60 bg-red-600/10 text-red-700 dark:text-red-300 opacity-75 cursor-not-allowed'
+        : 'border-zinc-600 bg-zinc-800/80 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800 cursor-pointer';
 
       var statusTag = isSelected
         ? co.statusSelectedTag || 'Selected'
@@ -1220,6 +1220,7 @@
         ? co.soldTicketErr || 'Already sold'
         : '#' + item.ticketNumber;
       btn.setAttribute('data-ticket-number', item.ticketNumber);
+      btn.setAttribute('data-status', item.status);
       btn.className =
         'min-h-[52px] rounded-lg border px-2.5 py-2 text-left transition-colors flex items-center justify-between gap-1.5 ' +
         tileClasses;
@@ -1316,6 +1317,7 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'desktop-number-tile' + (item.status === 'selected' ? ' is-selected' : '');
+      button.setAttribute('data-status', item.status);
       button.textContent = item.ticketNumber;
       button.setAttribute(
         'aria-label',
