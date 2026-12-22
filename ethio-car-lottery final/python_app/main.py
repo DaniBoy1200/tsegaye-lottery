@@ -1386,10 +1386,16 @@ def home_page(
     ethio_car_lottery_lang: str | None = Cookie(default=None),
 ):
     lang = _resolve_lang(request, ethio_car_lottery_lang)
-    return RedirectResponse(
-        url=f"/lotteries?lang={lang}",
-        status_code=302,
-    )
+    return customer_home(request, ethio_car_lottery_lang)
+
+
+@app.get("/lotteries", response_class=HTMLResponse)
+def lotteries_page(
+    request: Request,
+    ethio_car_lottery_lang: str | None = Cookie(default=None),
+):
+    lang = _resolve_lang(request, ethio_car_lottery_lang)
+    return RedirectResponse(url=f"/?lang={lang}", status_code=302)
 
 
 @app.get("/how-it-works", response_class=HTMLResponse)
@@ -1432,12 +1438,11 @@ def contact_page(
 ):
     lang = _resolve_lang(request, ethio_car_lottery_lang)
     return RedirectResponse(
-        url=f"/lotteries?section=contact&lang={lang}",
+        url=f"/?section=contact&lang={lang}",
         status_code=302,
     )
 
 
-@app.get("/lotteries", response_class=HTMLResponse)
 def customer_home(
     request: Request,
     ethio_car_lottery_lang: str | None = Cookie(default=None),

@@ -18,6 +18,13 @@
       target.searchParams.set('lang', selectedLanguage);
       window.location.assign(target.toString());
     });
+
+    document.querySelectorAll('[data-app-back]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (window.history.length > 1) window.history.back();
+        else window.location.assign('/?lang=' + encodeURIComponent(new URL(window.location.href).searchParams.get('lang') || 'en'));
+      });
+    });
   });
 
   var menuButton = document.querySelector('[data-home-menu]');

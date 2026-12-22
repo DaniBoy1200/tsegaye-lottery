@@ -231,6 +231,16 @@
     });
   }
 
+  document.querySelectorAll('[data-app-back]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.assign('/?lang=' + encodeURIComponent(lang));
+      }
+    });
+  });
+
   // Smooth Scroll triggers
   document.querySelectorAll('[data-scroll-to]').forEach(function (btn) {
     btn.addEventListener('click', function () {

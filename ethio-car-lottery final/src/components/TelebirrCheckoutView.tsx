@@ -130,7 +130,10 @@ export const TelebirrCheckoutView: React.FC<TelebirrCheckoutViewProps> = ({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={onReturnDashboard}
+              onClick={() => {
+                if (window.history.length > 1) window.history.back();
+                else window.location.assign(`/?lang=${lang}`);
+              }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-emerald-500 hover:text-white transition-colors cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

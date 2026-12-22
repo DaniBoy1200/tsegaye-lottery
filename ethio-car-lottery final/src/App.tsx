@@ -925,6 +925,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleBackNavigation = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+      window.setTimeout(() => {
+        if (window.location.pathname !== '/' && !window.location.pathname.includes('/')) {
+          returnToCustomerPage();
+        }
+      }, 100);
+      return;
+    }
+    returnToCustomerPage();
+  };
+
   const handlePortalSignIn = async () => {
     setSigningIn(true);
     setSignInError('');
@@ -1350,6 +1363,17 @@ export default function App() {
 
       {activeSection ? (
         <main className="flex-1 flex flex-col">
+          <div className="border-b border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-[#0D1015]">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5">
+              <button
+                type="button"
+                onClick={handleBackNavigation}
+                className="inline-flex items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+              >
+                {t.nav.backBtn}
+              </button>
+            </div>
+          </div>
           <div className="flex-1">{renderFocusedSection()}</div>
         </main>
       ) : (

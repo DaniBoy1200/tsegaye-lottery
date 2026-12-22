@@ -789,6 +789,13 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
 
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-6 py-4">
           <div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mb-2 inline-flex items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:border-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+            >
+              {t.backBtn}
+            </button>
             <div className="flex flex-wrap items-center gap-2">
               <h2
                 id="purchase-modal-title"

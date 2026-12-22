@@ -43,6 +43,12 @@
       </div>
     </header>
 
+    <div class="px-4 sm:px-6 lg:px-8 py-2 border-b border-[var(--home-border)]">
+      <button type="button" data-app-back class="inline-flex items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-300 hover:border-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer">
+        {{ t.nav.backBtn }}
+      </button>
+    </div>
+
     <nav id="home-mobile-drawer" class="home-mobile-drawer" aria-label="{{ t.nav.lotteries }}" aria-hidden="true">
       {% for page_key, label, href, icon_name in landing_links %}
       <a class="{{ 'is-current' if active_page == page_key else '' }}" href="{{ href }}" {% if active_page == page_key %}aria-current="page"{% endif %}>
