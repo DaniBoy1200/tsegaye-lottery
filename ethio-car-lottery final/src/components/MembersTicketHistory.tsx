@@ -148,7 +148,7 @@ export const MembersTicketHistory: React.FC<MembersTicketHistoryProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-              Members &amp; Ticket History
+              {lang === 'am' ? 'የአባላት እና የትኬት ታሪክ' : lang === 'om' ? 'Miseensota & Seenaa Tikeetii' : 'Members & Ticket History'}
             </h2>
             <button
               type="button"
@@ -169,11 +169,11 @@ export const MembersTicketHistory: React.FC<MembersTicketHistoryProps> = ({
               className="rounded-full border border-emerald-500/40 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
               aria-label="Listen to member list guidance"
             >
-              🔊 Listen
+              🔊 {lang === 'am' ? 'ያዳምጡ' : lang === 'om' ? 'Dhaggeeffadhu' : 'Listen'}
             </button>
           </div>
           <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-            Browse confirmed ticket holders by current and previous car round.
+            {lang === 'am' ? 'በአሁን እና ቀዳሚ የመኪና ዕጣ የተረጋገጡ ተከፋዮችን ይፈልጉ።' : lang === 'om' ? 'Miseensota tikeetii mirkanaa’an carraa ammaa fi darbee keessa barbaadi.' : 'Browse confirmed ticket holders by current and previous car round.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -183,7 +183,7 @@ export const MembersTicketHistory: React.FC<MembersTicketHistoryProps> = ({
               type="search"
               value={roundSearch}
               onChange={(event) => setRoundSearch(event.target.value)}
-              placeholder="Search members by name, ticket number, country, or location..."
+              placeholder={lang === 'am' ? 'በስም፣ በትኬት ቁጥር ወይም በአገር ይፈልጉ...' : lang === 'om' ? 'Maqaa, lakkoofsa tikeetii ykn biyyaa barbaadi...' : 'Search members by name, ticket number, or country...'}
               aria-label="Search members and rounds"
               className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 dark:border-zinc-700 dark:bg-[#11151B] dark:text-white"
             />
@@ -237,8 +237,8 @@ export const MembersTicketHistory: React.FC<MembersTicketHistoryProps> = ({
                   <Users className="h-12 w-12" aria-hidden="true" />
                 </div>
               )}
-              <span className="absolute left-3 top-3 rounded-full border border-emerald-500/40 bg-white/95 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-[#090B0E]/90 dark:text-emerald-300">
-                {round.status}
+              <span className="absolute left-3 top-3 rounded-full border border-amber-400/70 bg-[#090B0E]/90 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+                {lang === 'am' ? (round.status === 'Current Draw' ? 'አሁን ያለ ዕጣ' : 'የተጠናቀቀ ዕጣ') : lang === 'om' ? (round.status === 'Current Draw' ? 'Carraa Amma' : 'Carraa Xumuramee') : round.status}
               </span>
               {round.isDemo && (
                 <span className="absolute right-3 top-3 rounded-full border border-amber-500/50 bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold text-amber-800 dark:bg-amber-950 dark:text-amber-200">

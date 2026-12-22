@@ -104,6 +104,7 @@
       var modal = document.querySelector('[data-member-directory-modal="' + lotteryId + '"]');
       if (!modal) return;
       modal.classList.remove('hidden');
+      modal.classList.add('flex');
       var search = modal.querySelector('[data-member-search]');
       if (search) {
         search.value = memberRoundSearchInput ? memberRoundSearchInput.value : '';
@@ -121,6 +122,7 @@
 
     function closeDirectory() {
       modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     closeButtons.forEach(function (button) {
@@ -254,6 +256,34 @@
           b.classList.toggle('bg-emerald-600', b === button);
           b.classList.toggle('text-white', b === button);
         });
+
+        var memberRoundSearch = document.querySelector('[data-dashboard-round-search]');
+        var memberRoundCards = Array.prototype.slice.call(document.querySelectorAll('[data-dashboard-member-round]'));
+        if (memberRoundSearch) {
+          memberRoundSearch.addEventListener('input', function () {
+            var query = memberRoundSearch.value.trim().toLowerCase();
+            memberRoundCards.forEach(function (card) {
+              var searchText = (card.getAttribute('data-member-card-search') || '').toLowerCase();
+              card.classList.toggle('hidden', Boolean(query) && searchText.indexOf(query) === -1);
+            });
+          });
+        }
+
+        var memberListenButton = document.querySelector('[data-dashboard-member-listen]');
+        if (memberListenButton) {
+          memberListenButton.addEventListener('click', function () {
+            if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+            var message = lang === 'am'
+              ? 'የአባላት እና የትኬት ታሪክ፦ የተረጋገጡ ተከፋዮችን ይፈልጉ።'
+              : lang === 'om'
+                ? 'Miseensota fi seenaa tikeetii: miseensota mirkanaa’an barbaadi.'
+                : 'Members and Ticket History: browse confirmed ticket holders.';
+            window.speechSynthesis.cancel();
+            var utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = lang === 'am' ? 'am-ET' : lang === 'om' ? 'om-ET' : 'en-US';
+            window.speechSynthesis.speak(utterance);
+          });
+        }
         dashboardTicketCards.forEach(function (card) {
           var status = card.getAttribute('data-ticket-status');
           card.classList.toggle('hidden', filter !== 'all' && status !== filter);
