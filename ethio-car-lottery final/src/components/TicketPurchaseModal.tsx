@@ -636,7 +636,11 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
 
   const handleRemoveTicket = (combo: string) => {
     setErrorMsg('');
-    setSelectedTickets((prev) => prev.filter((item) => item !== combo));
+    setSelectedTickets((prev) => {
+      const next = prev.filter((item) => item !== combo);
+      setTargetQty(next.length);
+      return next;
+    });
   };
 
   const handleContinueFromStep1 = async (e: React.FormEvent) => {
@@ -1462,7 +1466,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
 
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || qty === 0}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 min-h-[48px] px-5 py-3 text-sm font-semibold text-white transition-colors cursor-pointer"
               >
                 {isLoading ? (
@@ -1472,7 +1476,7 @@ export const TicketPurchaseModal: React.FC<TicketPurchaseModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <span>{t.continueNextBtn}</span>
+                    <span>{TRANSLATIONS[lang].lotteryPage.proceedToPayment}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </>
                 )}

@@ -101,9 +101,7 @@ function LotteryCard({
   const [imgError, setImgError] = useState(false);
   const t = TRANSLATIONS[lang].lotteries;
   const nav = TRANSLATIONS[lang].nav;
-  const drawClosed =
-    lottery.status !== 'active' ||
-    (lottery.drawDateIso && Date.parse(lottery.drawDateIso) <= Date.now());
+  const drawClosed = lottery.status === 'drawn';
 
   const totalTickets = Math.min(lottery.totalTickets, MAX_PARTICIPANTS_PER_LOTTERY);
   const ticketsRemaining = Math.max(0, totalTickets - lottery.ticketsSold);

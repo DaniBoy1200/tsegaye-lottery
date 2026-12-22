@@ -355,11 +355,8 @@
       var diff = new Date(iso).getTime() - now;
       if (isNaN(diff) || diff <= 0) {
         document.querySelectorAll('[data-open-checkout][data-draw-date]').forEach(function (button) {
-          var drawDate = button.getAttribute('data-draw-date');
-          if (drawDate && new Date(drawDate).getTime() <= now) {
-            button.disabled = true;
-            button.classList.add('opacity-50', 'cursor-not-allowed');
-          }
+          button.disabled = false;
+          button.classList.remove('opacity-50', 'cursor-not-allowed');
         });
         if (timeParts.length) {
           timeParts.forEach(function (part) { part.textContent = '--'; });
@@ -378,11 +375,8 @@
       var mins = Math.floor((diff / (1000 * 60)) % 60);
       var secs = Math.floor((diff / 1000) % 60);
       document.querySelectorAll('[data-open-checkout][data-draw-date]').forEach(function (button) {
-        var drawDate = button.getAttribute('data-draw-date');
-        if (drawDate && new Date(drawDate).getTime() > now) {
-          button.disabled = false;
-          button.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
+        button.disabled = false;
+        button.classList.remove('opacity-50', 'cursor-not-allowed');
       });
       var pad = function (n) {
         return String(n).padStart(2, '0');
@@ -1105,6 +1099,8 @@
     if (modalQtyVal) modalQtyVal.textContent = String(checkoutState.targetQty);
     if (modalMinus) modalMinus.disabled = checkoutState.targetQty <= 0;
     if (modalPlus) modalPlus.disabled = checkoutState.targetQty >= maxQty;
+    var step1ContinueBtn = document.getElementById('step1-continue-btn');
+    if (step1ContinueBtn) step1ContinueBtn.disabled = checkoutState.selectedTickets.length === 0;
     if (quickPickLabel) {
       quickPickLabel.textContent = co.quickPickBtn || 'Quick Pick';
     }
@@ -2511,7 +2507,7 @@
       } catch (err) {
         showCheckoutError(err.message || 'Unable to register Ethiopian mobile number.');
       } finally {
-        if (step1ContinueBtn) step1ContinueBtn.disabled = false;
+        if (step1ContinueBtn) step1ContinueBtn.disabled = checkoutState.selectedTickets.length === 0;
         if (step1ContinueLabel) step1ContinueLabel.textContent = co.continueNextBtn || 'Continue';
       }
     });
